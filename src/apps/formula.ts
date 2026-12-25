@@ -1,4 +1,4 @@
-/** Lưới bảng tính và bộ tính công thức: SUM, AVERAGE/AVG, MIN, MAX, + - * / và tham chiếu ô. */
+
 
 export const ROWS = 20;
 export const COLS = 15;
@@ -209,7 +209,7 @@ function show(v: Cell): string {
   return v;
 }
 
-/** Tính toàn bộ lưới, trả về chuỗi hiển thị cho từng ô. */
+
 export function computeGrid(grid: string[][]): string[][] {
   return Array.from({ length: ROWS }, (_, r) =>
     Array.from({ length: COLS }, (_, c) => {

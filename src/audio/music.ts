@@ -1,6 +1,6 @@
 import { getAudioCtx } from './sound';
 
-/** [tần số Hz, số phách]; tần số 0 là khoảng lặng. */
+
 export type Note = [number, number];
 
 export interface Track {
@@ -37,16 +37,16 @@ const driftSeq: Note[] = [
 ];
 
 export const TRACKS: Track[] = [
-  { id: 'lofi', title: 'Sao Băng Lo-fi', artist: 'Sandbox Records', bpm: 84, wave: 'triangle', notes: lofiSeq, color: 'linear-gradient(135deg,#a78bfa,#6366f1)' },
+  { id: 'lofi', title: 'Shooting Star Lo-fi', artist: 'Sandbox Records', bpm: 84, wave: 'triangle', notes: lofiSeq, color: 'linear-gradient(135deg,#a78bfa,#6366f1)' },
   { id: 'chip', title: 'Pixel Parade', artist: '8-bit Crew', bpm: 150, wave: 'square', notes: [...chipSeq, ...chipSeq], color: 'linear-gradient(135deg,#f472b6,#fb7185)' },
-  { id: 'drift', title: 'Trôi Nhẹ', artist: 'Soft Waves', bpm: 92, wave: 'sine', notes: driftSeq, color: 'linear-gradient(135deg,#5eead4,#38bdf8)' },
+  { id: 'drift', title: 'Gentle Drift', artist: 'Soft Waves', bpm: 92, wave: 'sine', notes: driftSeq, color: 'linear-gradient(135deg,#5eead4,#38bdf8)' },
 ];
 
 export function trackLength(t: Track): number {
   return t.notes.reduce((s, [, beats]) => s + (beats * 60) / t.bpm, 0);
 }
 
-/** Trình phát chiptune đơn giản: lên lịch các nốt bằng Oscillator. */
+
 class MusicPlayer {
   private nodes: { osc: OscillatorNode; gain: GainNode }[] = [];
   private master: GainNode | null = null;
@@ -112,7 +112,7 @@ class MusicPlayer {
     this.stopNodes();
   }
 
-  /** Đặt vị trí phát mà không bật nhạc (dùng khi tua lúc đang dừng). */
+  
   setOffset(t: number) {
     this.offset = t;
   }
@@ -141,7 +141,7 @@ class MusicPlayer {
       try {
         osc.stop();
       } catch {
-        // Nốt đã dừng từ trước.
+        // Note already stopped.
       }
       gain.disconnect();
     }

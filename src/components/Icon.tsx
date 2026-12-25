@@ -227,7 +227,7 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-/** Icon SVG nét mảnh, dùng stroke=currentColor để đổi màu theo CSS. */
+
 export function Icon({ name, size = 16, className }: { name: IconName; size?: number; className?: string }) {
   return (
     <svg

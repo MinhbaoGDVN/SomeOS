@@ -31,10 +31,10 @@ export const WALLPAPERS = [
 
 export const ACCENTS = [
   { id: 'azure', name: 'Azure', color: '#3aa0ff' },
-  { id: 'pink', name: 'Hồng', color: '#ff4fa3' },
-  { id: 'mint', name: 'Bạc hà', color: '#34d399' },
-  { id: 'amber', name: 'Hổ phách', color: '#ffb020' },
-  { id: 'violet', name: 'Tím', color: '#9b6bff' },
+  { id: 'pink', name: 'Pink', color: '#ff4fa3' },
+  { id: 'mint', name: 'Mint', color: '#34d399' },
+  { id: 'amber', name: 'Amber', color: '#ffb020' },
+  { id: 'violet', name: 'Violet', color: '#9b6bff' },
 ];
 
 export interface Settings {
@@ -51,7 +51,7 @@ function load(): Settings {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Settings>) };
   } catch {
-    // Bỏ qua dữ liệu hỏng.
+    // Ignore corrupt data.
   }
   return DEFAULTS;
 }
@@ -79,7 +79,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
-      // Bỏ qua khi localStorage đầy.
+      // Ignored when localStorage is full.
     }
   }, [settings]);
 
@@ -99,6 +99,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
 export function useSettings(): SettingsValue {
   const v = useContext(SettingsCtx);
-  if (!v) throw new Error('useSettings phải được dùng bên trong SettingsProvider');
+  if (!v) throw new Error('useSettings must be used inside SettingsProvider');
   return v;
 }

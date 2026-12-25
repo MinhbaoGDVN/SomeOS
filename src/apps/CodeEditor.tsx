@@ -17,13 +17,13 @@ const LANG: Record<string, string> = {
 };
 const langOf = (name: string) => LANG[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'Plain Text';
 
-/** Trang chạy JS cách ly trong iframe sandbox; console và lỗi được gửi về bằng postMessage. */
+
 function runnerDoc(code: string): string {
   return [
     '<!doctype html><html><body><script>',
     "var send=function(t,a){parent.postMessage({__vsc:1,t:t,a:a.map(function(x){if(typeof x==='string')return x;try{return JSON.stringify(x)}catch(e){return String(x)}})},'*')};",
     "['log','info','warn','error'].forEach(function(k){console[k]=function(){send(k==='error'?'error':'log',Array.prototype.slice.call(arguments))}});",
-    "window.addEventListener('error',function(e){send('error',[e.message+(e.lineno?' (dòng '+e.lineno+')':'')])});",
+    "window.addEventListener('error',function(e){send('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});",
     'try{(0,eval)(' + JSON.stringify(code) + ')}catch(e){send("error",[String(e)])}',
     "send('done',[]);",
     '</' + 'script></body></html>',
@@ -51,13 +51,13 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
   const isHtml = !!activeNode && /\.html$/i.test(activeNode.name);
   const isJs = !!activeNode && /\.(js|ts)$/i.test(activeNode.name);
 
-  // Nhận output từ iframe chạy code.
+  // Receives output from the code iframe.
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       const d = e.data;
       if (!d || d.__vsc !== 1) return;
       if (d.t === 'done') {
-        setOutput((o) => [...o, { kind: 'info', text: '— Hoàn tất' }]);
+        setOutput((o) => [...o, { kind: 'info', text: '— Done' }]);
         return;
       }
       setOutput((o) => [...o, { kind: d.t === 'error' ? 'error' : 'log', text: (d.a as string[]).join(' ') }]);
@@ -75,7 +75,7 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
   };
 
   const closeTab = (id: string) => {
-    if (isDirty(id) && !window.confirm('Tệp có thay đổi chưa lưu. Đóng và bỏ thay đổi?')) return;
+    if (isDirty(id) && !window.confirm('The file has unsaved changes. Close and discard them?')) return;
     const rest = tabs.filter((t) => t !== id);
     setTabs(rest);
     setBuffers((b) => {
@@ -185,7 +185,7 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
                     e.stopPropagation();
                     closeTab(id);
                   }}
-                  aria-label="Đóng tab"
+                  aria-label="Close tab"
                 >
                   <Icon name="close" size={11} />
                 </button>
@@ -196,17 +196,17 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
 
         <div className="ce-toolbar">
           <button className="btn ghost" onClick={save} disabled={!activeNode}>
-            <Icon name="check" size={14} /> Lưu (Ctrl+S)
+            <Icon name="check" size={14} /> Save (Ctrl+S)
           </button>
           <button className="btn ghost" onClick={run} disabled={!isJs}>
-            <Icon name="play" size={14} /> Chạy JS
+            <Icon name="play" size={14} /> Run JS
           </button>
           {isHtml && (
             <button
               className="btn ghost"
               onClick={() => setPanel(panel === 'preview' ? 'output' : 'preview')}
             >
-              <Icon name="eye" size={14} /> {panel === 'preview' ? 'Ẩn xem trước' : 'Xem trước HTML'}
+              <Icon name="eye" size={14} /> {panel === 'preview' ? 'Hide preview' : 'Preview HTML'}
             </button>
           )}
 
@@ -215,7 +215,7 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
               className="btn ghost"
               onClick={() => activeNode && launch('browser', { data: { url: 'someos://vfs/' + pathOf(tree, activeNode.id).replace(/\\/g, '/') } })}
             >
-              <Icon name="globe" size={14} /> Mở trong SomeWeb
+              <Icon name="globe" size={14} /> Open trong SomeWeb
             </button>
           )}
         </div>
@@ -250,7 +250,7 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
         ) : (
           <div className="ce-welcome">
             <Icon name="code" size={40} />
-            <p>Chọn một tệp trong Explorer để bắt đầu chỉnh sửa.</p>
+            <p>Select a file in Explorer to start editing.</p>
           </div>
         )}
 
@@ -268,7 +268,7 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
             </div>
             {panel === 'output' ? (
               <div className="ce-output">
-                {output.length === 0 && <div className="ce-out info">Nhấn "Chạy JS" để xem kết quả.</div>}
+                {output.length === 0 && <div className="ce-out info">Press \"Run JS\" to see the output.</div>}
                 {output.map((l, i) => (
                   <div key={i} className={`ce-out ${l.kind}`}>
                     {l.text}
@@ -299,10 +299,10 @@ export function CodeEditor({ fileId }: { fileId?: string }) {
         <div className="ce-status">
           <span>{activeNode ? langOf(activeNode.name) : '—'}</span>
           <span>
-            Dòng {pos.line}, Cột {pos.col}
+            Line {pos.line}, Column {pos.col}
           </span>
           <span>UTF-8</span>
-          <span className="ce-status-right">{activeNode && isDirty(activeNode.id) ? 'Chưa lưu' : 'Sẵn sàng'}</span>
+          <span className="ce-status-right">{activeNode && isDirty(activeNode.id) ? 'Unsaved' : 'Ready'}</span>
         </div>
       </div>
     </div>

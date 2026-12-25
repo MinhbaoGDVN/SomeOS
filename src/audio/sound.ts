@@ -1,4 +1,4 @@
-/** Âm thanh UI bằng Web Audio API. AudioContext chỉ tạo sau thao tác đầu tiên của người dùng. */
+
 
 let ctx: AudioContext | null = null;
 let enabled = true;

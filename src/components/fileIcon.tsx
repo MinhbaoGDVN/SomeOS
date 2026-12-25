@@ -1,6 +1,6 @@
 import { Icon } from './Icon';
 
-/** Icon cho tệp/thư mục theo phần mở rộng. */
+
 export function fileIcon(name: string, type: string, size = 34) {
   if (type === 'folder') return <Icon name="folder" size={size} className="ico-folder" />;
   const n = name.toLowerCase();

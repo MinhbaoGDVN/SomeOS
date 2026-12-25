@@ -31,7 +31,7 @@ function neighbors(r: number, c: number): [number, number][] {
   return out;
 }
 
-/** Tạo bàn chơi sau lần nhấn đầu, đảm bảo ô đầu và các ô lân cận an toàn. */
+
 function build(r0: number, c0: number): Board {
   const b = emptyBoard();
   let placed = 0;
@@ -112,14 +112,14 @@ export function Minesweeper() {
     setBoard(b);
   };
 
-  const message = status === 'won' ? 'Thắng rồi!' : status === 'lost' ? 'Trúng mìn!' : 'Chuột trái: mở · Chuột phải: cắm cờ';
+  const message = status === 'won' ? 'You won!' : status === 'lost' ? 'Boom! (mine hit)' : 'Left click: open · Right click: flag';
 
   return (
     <div className="ms">
       <div className="ms-head">
         <div className="ms-counter">{String(MINES - flags).padStart(3, '0')}</div>
         <button className="btn" onClick={restart}>
-          {over ? 'Chơi lại' : 'Làm mới'}
+          {over ? 'Play again' : 'Refresh'}
         </button>
         <div className="ms-counter">{String(secs).padStart(3, '0')}</div>
       </div>
@@ -136,7 +136,7 @@ export function Minesweeper() {
                 className={cls.join(' ')}
                 onClick={() => onLeft(r, c)}
                 onContextMenu={(e) => onRight(e, r, c)}
-                aria-label={`Ô ${r + 1},${c + 1}`}
+                aria-label={`Cell ${r + 1},${c + 1}`}
               >
                 {cell.open && cell.mine ? (
                   <Icon name="mine" size={16} />

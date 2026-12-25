@@ -26,9 +26,9 @@ export function RenameDialog({
 
   return (
     <div className="modal-backdrop" onPointerDown={onCancel}>
-      <div className="modal rn" role="dialog" aria-label="Đổi tên" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="modal rn" role="dialog" aria-label="Rename" onPointerDown={(e) => e.stopPropagation()}>
         <div className="modal-title">
-          <Icon name="file" size={16} /> Đổi tên
+          <Icon name="file" size={16} /> Rename
         </div>
         <input
           className="input"
@@ -47,10 +47,10 @@ export function RenameDialog({
         />
         {extChanged && (
           <div className="rn-warn">
-            Đổi đuôi "{extOf(node.name) || 'không đuôi'}" thành "{extOf(next) || 'không đuôi'}".
+            Change extension "{extOf(node.name) || 'no extension'}" to "{extOf(next) || 'no extension'}".
             {appChanged && (
               <>
-                {' '}Ứng dụng mở mặc định sẽ đổi từ <b>{APP_META[appFor(node.name)].title}</b> sang{' '}
+                {' '}The default app will change from <b>{APP_META[appFor(node.name)].title}</b> to{' '}
                 <b>{APP_META[appFor(next)].title}</b>.
               </>
             )}
@@ -59,10 +59,10 @@ export function RenameDialog({
         {err && <div className="modal-error">{err}</div>}
         <div className="modal-actions">
           <button className="btn" onClick={onCancel}>
-            Hủy
+            Cancel
           </button>
           <button className="btn primary" onClick={submit} disabled={!next}>
-            Đổi tên
+            Rename
           </button>
         </div>
       </div>

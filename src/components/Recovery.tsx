@@ -3,27 +3,27 @@ import { useVfs } from '../vfs/VfsProvider';
 import { buildBackup, parseBackup, readIntegrity, reinstall, type BackupFile } from '../system/integrity';
 import { Logo } from './Logo';
 
-/** Thời lượng thanh tiến trình cài đặt (ms). */
+
 const INSTALL_MS = 10000;
-/** Chờ thêm sau khi đạt 100% trước khi xóa dữ liệu và khởi động lại. */
+
 const FINISH_DELAY_MS = 500;
 
-/** Các bước cài đặt hiển thị theo mốc phần trăm. */
+
 const STEPS: { upTo: number; label: string }[] = [
-  { upTo: 15, label: 'Đang sao lưu cấu hình & kiểm tra gói khôi phục...' },
-  { upTo: 35, label: 'Đang định dạng phân vùng hệ thống (C:\\)...' },
-  { upTo: 65, label: 'Đang giải nén tệp hệ thống (C:\\SomeOS\\System32)...' },
-  { upTo: 85, label: 'Đang thiết lập quyền ACL & bảo mật tài khoản...' },
-  { upTo: 95, label: 'Đang khôi phục dữ liệu người dùng (nếu có chọn file sao lưu)...' },
-  { upTo: 100, label: 'Hoàn tất cài đặt, đang khởi động lại...' },
+  { upTo: 15, label: 'Backing up configuration & checking recovery package...' },
+  { upTo: 35, label: 'Formatting the system partition (C:\\)...' },
+  { upTo: 65, label: 'Extracting system files (C:\\SomeOS\\System32)...' },
+  { upTo: 85, label: 'Setting up ACL & account security...' },
+  { upTo: 95, label: 'Restoring user data (if a backup file was chosen)...' },
+  { upTo: 100, label: 'Installation complete, restarting...' },
 ];
 
 const stepFor = (pct: number) => STEPS.find((s) => pct < s.upTo) ?? STEPS[STEPS.length - 1];
 
-/** Màn hình khôi phục: hệ thống đã hỏng do mất tệp cốt lõi, cần cài lại SomeOS. */
+
 export function Recovery() {
   const { tree } = useVfs();
-  const reason = readIntegrity()?.reason ?? 'Tệp hệ thống bị thiếu hoặc hỏng';
+  const reason = readIntegrity()?.reason ?? 'System files are missing or corrupt';
   const [restore, setRestore] = useState<BackupFile | null>(null);
   const [fileName, setFileName] = useState('');
   const [err, setErr] = useState('');
@@ -31,7 +31,7 @@ export function Recovery() {
   const [pct, setPct] = useState(0);
   const finished = useRef(false);
 
-  // Tiến trình cài đặt: chạy theo thời gian thực trong INSTALL_MS, không phụ thuộc tốc độ máy.
+  // Install progress: runs in real time over INSTALL_MS, independent of machine speed.
   useEffect(() => {
     if (!installing) return;
     let raf = 0;
@@ -44,7 +44,7 @@ export function Recovery() {
         raf = requestAnimationFrame(tick);
       } else if (!finished.current) {
         finished.current = true;
-        // Hoàn tất: chờ thêm một nhịp rồi mới xóa dữ liệu và khởi động lại.
+        // Done: wait one more beat before erasing data and restarting.
         done = window.setTimeout(() => reinstall(restore), FINISH_DELAY_MS);
       }
     };
@@ -68,19 +68,19 @@ export function Recovery() {
     try {
       const b = parseBackup(await file.text());
       if (!b) {
-        setErr('Tệp sao lưu không hợp lệ.');
+        setErr('Invalid backup file.');
         return;
       }
       setRestore(b);
       setFileName(file.name);
       setErr('');
     } catch {
-      setErr('Không đọc được tệp.');
+      setErr('Could not read the file.');
     }
   };
 
   const startInstall = () => {
-    if (!window.confirm('Cài lại SomeOS sẽ xóa toàn bộ dữ liệu hiện có. Tiếp tục?')) return;
+    if (!window.confirm('Reinstalling SomeOS will erase all existing data. Continue?')) return;
     finished.current = false;
     setPct(0);
     setInstalling(true);
@@ -95,13 +95,13 @@ export function Recovery() {
           <div className="rec-logo">
             <Logo size={72} />
           </div>
-          <h2>Đang cài lại SomeOS...</h2>
+          <h2>Reinstalling SomeOS...</h2>
           <div className="rec-step">{step.label}</div>
           <div className="rec-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={shown}>
             <div className="rec-fill" style={{ width: `${pct}%` }} />
           </div>
           <div className="rec-pct">{shown}%</div>
-          <p className="rec-note">Vui lòng không đóng tab trình duyệt.</p>
+          <p className="rec-note">Please don't close the browser tab.</p>
         </div>
       </div>
     );
@@ -111,22 +111,22 @@ export function Recovery() {
     <div className="rec">
       <div className="rec-card">
         <Logo size={48} />
-        <h2>SomeOS không thể khởi động</h2>
-        <p className="rec-reason">Lý do: {reason}</p>
+        <h2>SomeOS cannot start</h2>
+        <p className="rec-reason">Reason: {reason}</p>
         <p>
-          Tệp hệ thống trong System32 đã bị thiếu hoặc hỏng. Để tiếp tục, hãy cài lại SomeOS. Bạn có thể xuất sao lưu
-          dữ liệu người dùng trước khi cài lại.
+          System files in System32 are missing or corrupt. To continue, reinstall SomeOS. You can export a backup
+          of user data before reinstalling.
         </p>
 
         <div className="rec-row">
           <button className="btn" onClick={exportBackup}>
-            Xuất sao lưu dữ liệu người dùng
+            Export user data backup
           </button>
         </div>
 
         <div className="rec-row">
           <label className="btn">
-            Chọn tệp sao lưu
+            Choose backup file
             <input
               type="file"
               accept="application/json,.json"
@@ -143,7 +143,7 @@ export function Recovery() {
 
         <div className="rec-row">
           <button className="btn danger" onClick={startInstall}>
-            {restore ? 'Cài lại và khôi phục dữ liệu' : 'Cài lại SomeOS (xóa mọi dữ liệu)'}
+            {restore ? 'Reinstall and restore data' : 'Reinstall SomeOS (erase all data)'}
           </button>
         </div>
       </div>

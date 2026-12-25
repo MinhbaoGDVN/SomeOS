@@ -77,21 +77,21 @@ export function StickyNotes({
                 drag.current = null;
               }}
             >
-              <span className="sticky-title">Ghi chú</span>
+              <span className="sticky-title">Note</span>
               <div className="sticky-tools">
-                <button title="Đổi màu" onClick={() => patch(n.id, { color: ORDER[(ORDER.indexOf(n.color) + 1) % ORDER.length] })}>
-                  Màu
+                <button title="Change color" onClick={() => patch(n.id, { color: ORDER[(ORDER.indexOf(n.color) + 1) % ORDER.length] })}>
+                  Color
                 </button>
-                <button title={n.pinned ? 'Bỏ ghim' : 'Ghim lên trên'} onClick={() => patch(n.id, { pinned: !n.pinned })}>
-                  {n.pinned ? 'Bỏ ghim' : 'Ghim'}
+                <button title={n.pinned ? 'Unpin' : 'Pin to top'} onClick={() => patch(n.id, { pinned: !n.pinned })}>
+                  {n.pinned ? 'Unpin' : 'Ghim'}
                 </button>
-                <button title={n.collapsed ? 'Mở rộng' : 'Thu gọn'} onClick={() => patch(n.id, { collapsed: !n.collapsed })}>
+                <button title={n.collapsed ? 'Expand' : 'Collapse'} onClick={() => patch(n.id, { collapsed: !n.collapsed })}>
                   {n.collapsed ? '+' : '−'}
                 </button>
-                <button title="Ẩn ghi chú" onClick={() => patch(n.id, { hidden: true })}>
-                  Ẩn
+                <button title="Hide notes" onClick={() => patch(n.id, { hidden: true })}>
+                  Hide
                 </button>
-                <button title="Xóa" onClick={() => setNotes((ns) => ns.filter((x) => x.id !== n.id))}>
+                <button title="Delete" onClick={() => setNotes((ns) => ns.filter((x) => x.id !== n.id))}>
                   ×
                 </button>
               </div>
@@ -100,7 +100,7 @@ export function StickyNotes({
               <textarea
                 className="sticky-text"
                 value={n.text}
-                placeholder="Viết gì đó..."
+                placeholder="Write something..."
                 spellCheck={false}
                 onChange={(e) => patch(n.id, { text: e.target.value })}
               />

@@ -4,7 +4,7 @@ import type { Role } from '../session/types';
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
-/** Con trực tiếp của một thư mục, thư mục lên trước, sắp theo tên. */
+
 export function childrenOf(tree: VfsTree, parentId: string | null, includeDeleted = false): VfsNode[] {
   return Object.values(tree)
     .filter((n) => n.parentId === parentId && (includeDeleted || !n.deleted))
@@ -14,7 +14,7 @@ export function childrenOf(tree: VfsTree, parentId: string | null, includeDelete
     });
 }
 
-/** Đường dẫn kiểu SomeOS, ví dụ C:\Users\Player */
+
 export function pathOf(tree: VfsTree, id: string): string {
   const parts: string[] = [];
   let cur: VfsNode | undefined = tree[id];
@@ -25,7 +25,7 @@ export function pathOf(tree: VfsTree, id: string): string {
   return parts.join('\\');
 }
 
-/** Phân giải đường dẫn tương đối hoặc tuyệt đối. Trả về id hoặc null. */
+
 export function resolvePath(tree: VfsTree, cwdId: string, input: string): string | null {
   const raw = input.trim();
   if (!raw) return cwdId;
@@ -53,7 +53,7 @@ export function resolvePath(tree: VfsTree, cwdId: string, input: string): string
   return cur;
 }
 
-/** Tên không trùng trong thư mục: "Tài liệu mới.txt", "Tài liệu mới (2).txt", ... */
+
 export function uniqueName(tree: VfsTree, parentId: string, base: string, ext: string): string {
   const taken = new Set(childrenOf(tree, parentId, true).map((n) => n.name.toLowerCase()));
   let name = `${base}${ext}`;
@@ -62,7 +62,7 @@ export function uniqueName(tree: VfsTree, parentId: string, base: string, ext: s
   return name;
 }
 
-/** Quyền tối thiểu để ghi/xóa nút này: System32 cần SYSTEM, mọi tệp trong thư mục hệ thống C:\SomeOS cần Administrator. */
+
 export function requiredRoleFor(tree: VfsTree, id: string): Role {
   let cur: VfsNode | undefined = tree[id];
   let inWindows = false;
@@ -73,7 +73,7 @@ export function requiredRoleFor(tree: VfsTree, id: string): Role {
   return inWindows ? 'admin' : 'user';
 }
 
-/** Tìm nút cốt lõi nằm trong id (chính nó hoặc con cháu), hoặc undefined. */
+
 export function findCoreWithin(tree: VfsTree, id: string): VfsNode | undefined {
   const stack = [id];
   while (stack.length) {
@@ -86,10 +86,7 @@ export function findCoreWithin(tree: VfsTree, id: string): VfsNode | undefined {
   return undefined;
 }
 
-/**
- * Quyền tối thiểu để xóa/đổi tên/ghi đè cả cây con: lấy mức cao nhất trong cây.
- * Xóa thư mục cha (ví dụ C:) cũng phải có quyền để xóa System32 bên trong.
- */
+
 export function requiredForSubtree(tree: VfsTree, id: string): Role {
   let need: Role = 'user';
   const stack = [id];

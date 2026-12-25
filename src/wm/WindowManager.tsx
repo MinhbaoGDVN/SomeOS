@@ -3,7 +3,7 @@ import type { AppId, Rect, WindowState, WmState } from './types';
 import { APP_META } from './appMeta';
 import { getArea } from './layout';
 
-/** App mở theo tệp: cùng tệp thì focus cửa sổ cũ. */
+
 const FILE_APPS: AppId[] = ['notepad', 'paint', 'word', 'excel', 'code'];
 
 type WmAction =
@@ -17,7 +17,7 @@ export function wmReducer(state: WmState, a: WmAction): WmState {
   switch (a.type) {
     case 'open': {
       const meta = APP_META[a.appId];
-      // Notepad/Paint mở theo tệp: cùng tệp thì focus cửa sổ cũ; app khác theo singleton.
+      // Notepad/Paint open per file: same file focuses the existing window; other apps follow singleton rules.
       const byFile = FILE_APPS.includes(a.appId) && a.data.fileId !== undefined;
       const existing = state.windows.find(
         (w) => w.appId === a.appId && (byFile ? w.data.fileId === a.data.fileId : meta.singleton),
@@ -122,6 +122,6 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
 
 export function useWM(): WmValue {
   const v = useContext(WmCtx);
-  if (!v) throw new Error('useWM phải được dùng bên trong WindowManagerProvider');
+  if (!v) throw new Error('useWM must be used inside WindowManagerProvider');
   return v;
 }

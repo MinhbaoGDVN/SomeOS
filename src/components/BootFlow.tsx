@@ -5,7 +5,7 @@ import { SignIn } from './SignIn';
 
 type Stage = 'boot' | 'lock' | 'login';
 
-/** Boot Screen -> Lock Screen -> màn hình đăng nhập (chọn tài khoản). */
+
 export function BootFlow({ initial, onDone }: { initial: 'boot' | 'lock'; onDone: () => void }) {
   const [stage, setStage] = useState<Stage>(initial);
   const now = useClock();
@@ -32,7 +32,7 @@ export function BootFlow({ initial, onDone }: { initial: 'boot' | 'lock'; onDone
         <div className="lock-date">{now.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' })}</div>
         <div className="lock-hint">
           <Logo size={28} />
-          <span>Nhấn phím bất kỳ hoặc click để đăng nhập</span>
+          <span>Press any key or click to sign in</span>
         </div>
       </div>
     );
@@ -47,7 +47,7 @@ export function BootFlow({ initial, onDone }: { initial: 'boot' | 'lock'; onDone
         <span />
         <span />
       </div>
-      <div className="boot-hint">Nhấn phím bất kỳ hoặc click để bỏ qua</div>
+      <div className="boot-hint">Press any key or click to sign in</div>
     </div>
   );
 }

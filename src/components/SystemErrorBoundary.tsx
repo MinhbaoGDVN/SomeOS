@@ -8,7 +8,7 @@ interface Crash {
 
 interface State {
   crash: Crash | null;
-  /** Tăng mỗi lần khởi động lại để remount toàn bộ cây con về trạng thái sạch. */
+  
   gen: number;
 }
 
@@ -18,11 +18,7 @@ const toCrash = (code: string, err: unknown): Crash => {
   return { code, detail };
 };
 
-/**
- * Bắt mọi lỗi làm "sập" SomeOS: lỗi khi render, lỗi JS chưa được bắt
- * và promise bị reject. Khi xảy ra sẽ hiện BSOD thật thay vì màn hình trắng.
- * Chỉ khởi động lại khi người dùng bấm nút trên BSOD.
- */
+
 export class SystemErrorBoundary extends Component<{ children: ReactNode }, State> {
   state: State = { crash: null, gen: 0 };
 
@@ -31,7 +27,7 @@ export class SystemErrorBoundary extends Component<{ children: ReactNode }, Stat
   }
 
   private onError = (ev: ErrorEvent) => {
-    // Bỏ qua lỗi tải tài nguyên (ảnh, script) vì không có ev.error.
+    // Ignore resource load errors (image, script) because there is no ev.error.
     if (!ev.error) return;
     this.fail(toCrash('UNHANDLED_EXCEPTION', ev.error));
   };
@@ -60,7 +56,7 @@ export class SystemErrorBoundary extends Component<{ children: ReactNode }, Stat
   }
 
   componentDidCatch() {
-    // Trạng thái đã được cập nhật trong getDerivedStateFromError.
+    // State is updated in getDerivedStateFromError.
   }
 
   render() {

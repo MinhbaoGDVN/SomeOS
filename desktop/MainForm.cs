@@ -4,7 +4,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace SomeOS;
 
-/// <summary>Cửa sổ SomeOS: một WebView2 trỏ tới máy chủ loopback nội bộ.</summary>
+/// <summary>SomeOS window: one WebView2 pointing at the internal loopback server.</summary>
 public sealed class MainForm : Form
 {
     private readonly string _url;
@@ -29,14 +29,14 @@ public sealed class MainForm : Form
     {
         try
         {
-            // Dữ liệu WebView2 (cache, localStorage) nằm trong thư mục người dùng, không cạnh exe.
+            // WebView2 data (cache, localStorage) lives in the user folder, not next to the exe.
             string dataDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SomeOS", "WebView2");
             var env = await CoreWebView2Environment.CreateAsync(null, dataDir);
             await _web.EnsureCoreWebView2Async(env);
 
             CoreWebView2 core = _web.CoreWebView2;
-            core.Settings.AreDefaultContextMenusEnabled = false; // SomeOS tự có menu chuột phải
+            core.Settings.AreDefaultContextMenusEnabled = false; // SomeOS has its own right-click menu
             core.Settings.AreBrowserAcceleratorKeysEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
@@ -46,14 +46,14 @@ public sealed class MainForm : Form
             core.Settings.AreDevToolsEnabled = false;
 #endif
 
-            // window.open / target=_blank: mở bằng trình duyệt thật của máy (chỉ http/https).
+            // window.open / target=_blank: opens in the machine's real browser (http/https only).
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
                 OpenExternal(e.Uri);
             };
 
-            // Khung chính không rời khỏi SomeOS (không tự điều hướng sang trang ngoài).
+            // The main frame does not leave SomeOS (no self-navigation to external pages).
             core.NavigationStarting += (_, e) =>
             {
                 bool inside = e.Uri.StartsWith(_url, StringComparison.OrdinalIgnoreCase)
@@ -73,7 +73,7 @@ public sealed class MainForm : Form
         {
             MessageBox.Show(
                 this,
-                "SomeOS cần Microsoft Edge WebView2 Runtime.\nTải tại: https://developer.microsoft.com/microsoft-edge/webview2/",
+                "SomeOS requires the Microsoft Edge WebView2 Runtime.\nDownload at: https://developer.microsoft.com/microsoft-edge/webview2/",
                 "SomeOS",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);

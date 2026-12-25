@@ -14,7 +14,7 @@ export function MusicPlayer() {
   const track = TRACKS[idx];
   const total = trackLength(track);
 
-  // Chọn bài: nếu đang phát thì phát luôn bài mới.
+  // Select track: if playing, start the new track.
   const select = (i: number, autoplay: boolean) => {
     idxRef.current = i;
     setIdx(i);
@@ -40,7 +40,7 @@ export function MusicPlayer() {
     };
   }, []);
 
-  // Cập nhật thanh tiến trình khi đang phát.
+  // Update the progress bar during playback.
   useEffect(() => {
     if (!playing) return;
     const t = window.setInterval(() => setPos(musicPlayer.position()), 250);
@@ -96,13 +96,13 @@ export function MusicPlayer() {
         </div>
 
         <div className="mu-controls">
-          <button className="btn ghost" onClick={() => step(-1)} aria-label="Bài trước">
+          <button className="btn ghost" onClick={() => step(-1)} aria-label="Previous track">
             <Icon name="prev" size={18} />
           </button>
-          <button className="mu-play" onClick={toggle} aria-label={playing ? 'Tạm dừng' : 'Phát'}>
+          <button className="mu-play" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
             <Icon name={playing ? 'pause' : 'play'} size={22} />
           </button>
-          <button className="btn ghost" onClick={() => step(1)} aria-label="Bài tiếp">
+          <button className="btn ghost" onClick={() => step(1)} aria-label="Next track">
             <Icon name="next" size={18} />
           </button>
         </div>

@@ -23,7 +23,7 @@ export function WordEditor({ fileId }: { fileId?: string }) {
   const [status, setStatus] = useState('');
   const [words, setWords] = useState(0);
 
-  const curName = savedId && tree[savedId] ? tree[savedId].name : 'Tài liệu';
+  const curName = savedId && tree[savedId] ? tree[savedId].name : 'Document';
   const baseName = curName.replace(/\.doc\.html$/, '');
 
   const countWords = () => {
@@ -35,7 +35,7 @@ export function WordEditor({ fileId }: { fileId?: string }) {
     const src = fileId ? tree[fileId]?.content : undefined;
     if (edRef.current) edRef.current.innerHTML = src || '<p><br></p>';
     countWords();
-    // Chỉ nạp nội dung khi mở cửa sổ.
+    // Content loads only when the window opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -51,11 +51,11 @@ export function WordEditor({ fileId }: { fileId?: string }) {
       dispatch({ type: 'update', id: savedId, content: html });
     } else {
       const id = uid();
-      const name = uniqueName(tree, DOCS_ID, 'Tài liệu', '.doc.html');
+      const name = uniqueName(tree, DOCS_ID, 'Document', '.doc.html');
       dispatch({ type: 'create', node: { id, name, type: 'file', parentId: DOCS_ID, content: html } });
       setSavedId(id);
     }
-    setStatus('Đã lưu vào Documents');
+    setStatus('Saved to Documents');
     sfx.notify();
   };
 
@@ -77,56 +77,56 @@ export function WordEditor({ fileId }: { fileId?: string }) {
   return (
     <div className="wd">
       <div className="wd-bar">
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('undo')} title="Hoàn tác">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('undo')} title="Undo">
           <Icon name="undo" size={15} />
         </button>
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('redo')} title="Làm lại">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('redo')} title="Redo">
           <Icon name="redo" size={15} />
         </button>
         <span className="sep" />
         <select className="wd-select" defaultValue="" onChange={(e) => exec('formatBlock', e.target.value)}>
           <option value="" disabled>
-            Kiểu
+            Style
           </option>
-          <option value="P">Đoạn thường</option>
-          <option value="H1">Tiêu đề 1</option>
-          <option value="H2">Tiêu đề 2</option>
-          <option value="H3">Tiêu đề 3</option>
+          <option value="P">Paragraph</option>
+          <option value="H1">Heading 1</option>
+          <option value="H2">Heading 2</option>
+          <option value="H3">Heading 3</option>
         </select>
         <select className="wd-select" defaultValue="3" onChange={(e) => exec('fontSize', e.target.value)}>
-          <option value="2">Nhỏ</option>
-          <option value="3">Vừa</option>
-          <option value="4">Lớn</option>
-          <option value="5">Rất lớn</option>
-          <option value="6">Khổng lồ</option>
+          <option value="2">Small</option>
+          <option value="3">Medium</option>
+          <option value="4">Large</option>
+          <option value="5">Extra large</option>
+          <option value="6">Huge</option>
         </select>
         <span className="sep" />
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('bold')} title="Đậm">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('bold')} title="Bold">
           <b>B</b>
         </button>
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('italic')} title="Nghiêng">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('italic')} title="Italic">
           <i>I</i>
         </button>
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('underline')} title="Gạch chân">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('underline')} title="Underline">
           <u>U</u>
         </button>
-        <label className="wd-color" title="Màu chữ">
+        <label className="wd-color" title="Text color">
           A
           <input type="color" defaultValue="#1f2937" onChange={(e) => exec('foreColor', e.target.value)} />
         </label>
         <span className="sep" />
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('justifyLeft')} title="Căn trái">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('justifyLeft')} title="Align left">
           <Icon name="alignL" size={15} />
         </button>
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('justifyCenter')} title="Căn giữa">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('justifyCenter')} title="Align center">
           <Icon name="alignC" size={15} />
         </button>
-        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('justifyRight')} title="Căn phải">
+        <button className="wd-btn" onMouseDown={keep} onClick={() => exec('justifyRight')} title="Align right">
           <Icon name="alignR" size={15} />
         </button>
         <span className="sep" />
         <button className="btn ghost" onClick={save}>
-          <Icon name="check" size={14} /> Lưu
+          <Icon name="check" size={14} /> Save
         </button>
         <button className="btn ghost" onClick={exportTxt}>
           <Icon name="download" size={14} /> .txt
@@ -150,8 +150,8 @@ export function WordEditor({ fileId }: { fileId?: string }) {
 
       <div className="wd-status">
         <span>{curName}</span>
-        <span>{words} từ</span>
-        <span className="wd-status-right">{status || 'Chưa lưu'}</span>
+        <span>{words} words</span>
+        <span className="wd-status-right">{status || 'Unsaved'}</span>
       </div>
     </div>
   );

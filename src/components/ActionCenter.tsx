@@ -4,8 +4,8 @@ import { Icon } from './Icon';
 const TOGGLES = [
   { key: 'wifi', label: 'Wi-Fi' },
   { key: 'bt', label: 'Bluetooth' },
-  { key: 'night', label: 'Ban đêm' },
-  { key: 'plane', label: 'Máy bay' },
+  { key: 'night', label: 'Night light' },
+  { key: 'plane', label: 'Airplane mode' },
 ];
 
 export function ActionCenter({
@@ -23,23 +23,23 @@ export function ActionCenter({
 
   return (
     <div className="ac" data-overlay>
-      <div className="ac-head">Trung tâm thông báo</div>
+      <div className="ac-head">Action Center</div>
 
       <div className="ac-notes">
         <div className="note">
-          <b>Chào mừng</b>
-          <span>Mở Settings để đổi hình nền và màu nhấn.</span>
+          <b>Welcome</b>
+          <span>Open Settings to change the wallpaper and accent color.</span>
         </div>
         <div className="note">
-          <b>Mẹo</b>
-          <span>Kéo cạnh hoặc góc cửa sổ để đổi kích thước.</span>
+          <b>Tip</b>
+          <span>Drag a window edge or corner to resize.</span>
         </div>
       </div>
 
       <div className="ac-quick">
         <button className={`q-tog${sound ? ' on' : ''}`} onClick={() => onSound(!sound)}>
           <Icon name={sound ? 'volume' : 'mute'} size={16} />
-          Âm thanh UI: {sound ? 'Bật' : 'Tắt'}
+          Sound UI: {sound ? 'On' : 'Off'}
         </button>
         {TOGGLES.map((t) => (
           <button
@@ -60,7 +60,7 @@ export function ActionCenter({
           max={100}
           value={brightness}
           onChange={(e) => onBrightness(Number(e.target.value))}
-          aria-label="Độ sáng"
+          aria-label="Brightness"
         />
       </div>
     </div>

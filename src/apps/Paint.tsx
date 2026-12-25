@@ -20,7 +20,7 @@ export function Paint({ fileId }: { fileId?: string }) {
   const [savedId, setSavedId] = useState<string | undefined>(fileId);
   const [status, setStatus] = useState('');
 
-  // Nạp ảnh đã lưu (nếu mở từ tệp .png) đúng một lần khi mount.
+  // Load the saved image (if opened from a .png file) once on mount.
   useEffect(() => {
     const c = canvasRef.current;
     if (!c) return;
@@ -79,7 +79,7 @@ export function Paint({ fileId }: { fileId?: string }) {
     if (!ctx) return;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
-    setStatus('Đã xóa canvas');
+    setStatus('Canvas cleared');
   };
 
   const save = () => {
@@ -88,13 +88,13 @@ export function Paint({ fileId }: { fileId?: string }) {
     const dataUrl = c.toDataURL('image/png');
     if (savedId && tree[savedId]) {
       dispatch({ type: 'update', id: savedId, content: dataUrl });
-      setStatus('Đã cập nhật tệp trong Pictures');
+      setStatus('Updated the file in Pictures');
     } else {
       const id = uid();
       const name = uniqueName(tree, PICS_ID, 'Tranh', '.png').replace(/\.png$/, `_${new Date().toISOString().slice(11, 19).replace(/:/g, '')}.png`);
       dispatch({ type: 'create', node: { id, name, type: 'file', parentId: PICS_ID, content: dataUrl } });
       setSavedId(id);
-      setStatus(`Đã lưu ${name} vào Pictures`);
+      setStatus(`Saved ${name} to Pictures`);
     }
     sfx.notify();
   };
@@ -102,10 +102,10 @@ export function Paint({ fileId }: { fileId?: string }) {
   return (
     <div className="paint">
       <div className="pt-bar">
-        <button className={`pt-tool${tool === 'pen' ? ' on' : ''}`} onClick={() => setTool('pen')} title="Bút">
+        <button className={`pt-tool${tool === 'pen' ? ' on' : ''}`} onClick={() => setTool('pen')} title="Pen">
           <Icon name="pen" size={16} />
         </button>
-        <button className={`pt-tool${tool === 'eraser' ? ' on' : ''}`} onClick={() => setTool('eraser')} title="Cục tẩy">
+        <button className={`pt-tool${tool === 'eraser' ? ' on' : ''}`} onClick={() => setTool('eraser')} title="Eraser">
           <Icon name="eraser" size={16} />
         </button>
         <span className="sep" />
@@ -118,21 +118,21 @@ export function Paint({ fileId }: { fileId?: string }) {
               setColor(c);
               setTool('pen');
             }}
-            aria-label={`Màu ${c}`}
+            aria-label={`Color ${c}`}
           />
         ))}
         <span className="sep" />
         {SIZES.map((s) => (
-          <button key={s} className={`pt-size${size === s ? ' on' : ''}`} onClick={() => setSize(s)} title={`Cỡ ${s}px`}>
+          <button key={s} className={`pt-size${size === s ? ' on' : ''}`} onClick={() => setSize(s)} title={`Size ${s}px`}>
             <span style={{ width: s + 2, height: s + 2 }} />
           </button>
         ))}
         <span className="sep" />
         <button className="btn ghost" onClick={clear}>
-          <Icon name="close" size={14} /> Xóa
+          <Icon name="close" size={14} /> Delete
         </button>
         <button className="btn primary" onClick={save}>
-          <Icon name="check" size={14} /> Lưu
+          <Icon name="check" size={14} /> Save
         </button>
         <span className="pt-status">{status}</span>
       </div>

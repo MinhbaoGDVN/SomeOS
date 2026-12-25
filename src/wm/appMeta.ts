@@ -3,14 +3,14 @@ import type { IconName } from '../components/Icon';
 
 export interface AppMeta {
   title: string;
-  /** Tên tiến trình hiển thị trong Task Manager. */
+  
   exe: string;
   w: number;
   h: number;
-  /** Chỉ cho phép một cửa sổ duy nhất; mở lại sẽ focus cửa sổ cũ. */
+  
   singleton: boolean;
   icon: IconName;
-  /** Gradient màu riêng của app dùng cho icon và live tile. */
+  
   color: string;
 }
 

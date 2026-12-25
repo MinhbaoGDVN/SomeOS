@@ -14,7 +14,7 @@ export function SettingsApp() {
     <div className="st-wrap">
       <nav className="st-nav">
         <button className={`st-nav-item${page === 'personal' ? ' on' : ''}`} onClick={() => setPage('personal')}>
-          Cá nhân hóa
+          Personalization
         </button>
         <button className={`st-nav-item${page === 'security' ? ' on' : ''}`} onClick={() => setPage('security')}>
           Security
@@ -35,7 +35,7 @@ function Personal() {
       <div className="st-preview" style={{ background: wp.css }} />
 
       <section className="st-section">
-        <h3>Hình nền</h3>
+        <h3>Wallpaper</h3>
         <div className="st-row">
           {WALLPAPERS.map((w) => (
             <button
@@ -52,7 +52,7 @@ function Personal() {
       </section>
 
       <section className="st-section">
-        <h3>Màu nhấn</h3>
+        <h3>Accent color</h3>
         <div className="st-row">
           {ACCENTS.map((a) => (
             <button
@@ -68,31 +68,31 @@ function Personal() {
       </section>
 
       <section className="st-section">
-        <h3>Âm thanh</h3>
+        <h3>Sound</h3>
         <button className={`q-tog${settings.sound ? ' on' : ''} st-toggle`} onClick={() => setSound(!settings.sound)}>
           <Icon name={settings.sound ? 'volume' : 'mute'} size={16} />
-          Âm thanh giao diện: {settings.sound ? 'Bật' : 'Tắt'}
+          UI sound: {settings.sound ? 'On' : 'Off'}
         </button>
       </section>
 
       <section className="st-section">
-        <h3>Giới thiệu</h3>
+        <h3>About</h3>
         <div className="about">
           <Logo size={56} />
           <div>
             <div className="about-name">SomeOS</div>
-            <div className="about-ver">Phiên bản 1.0 · Sandbox edition</div>
-            <div className="about-ver">Hệ điều hành mô phỏng chạy hoàn toàn trong trình duyệt.</div>
+            <div className="about-ver">Version 1.0 · Sandbox edition</div>
+            <div className="about-ver">A simulated operating system that runs entirely in the browser.</div>
           </div>
         </div>
         <div className="st-info">
-          <span>Hệ điều hành</span>
+          <span>Operating system</span>
           <b>SomeOS 1.0 (Build 2026.12)</b>
-          <span>Bộ xử lý</span>
+          <span>Processor</span>
           <b>Virtual Core x{navigator.hardwareConcurrency || 4}</b>
-          <span>Bộ nhớ</span>
-          <b>16 GB (giả lập)</b>
-          <span>Độ phân giải</span>
+          <span>Memory</span>
+          <b>16 GB (simulated)</b>
+          <span>Resolution</span>
           <b>
             {window.innerWidth} × {window.innerHeight}
           </b>
@@ -100,9 +100,9 @@ function Personal() {
       </section>
 
       <section className="st-section">
-        <h3>Dữ liệu</h3>
+        <h3>Data</h3>
         <button className="btn danger" onClick={resetAll}>
-          <Icon name="reset" size={14} /> Đặt lại toàn bộ dữ liệu
+          <Icon name="reset" size={14} /> Reset all data
         </button>
       </section>
     </>
@@ -118,7 +118,7 @@ function Security() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const has = hasPassword(acct);
-  // Chỉ tài khoản đủ quyền mới được đổi mật khẩu của tài khoản đó.
+  // Only accounts with enough privilege can change that account's password.
   const editable = RANK[role] >= RANK[acct];
 
   const clearFields = () => {
@@ -133,7 +133,7 @@ function Security() {
       setMsg({ ok: false, text: err });
       return;
     }
-    setMsg({ ok: true, text: has ? 'Đã đổi mật khẩu.' : 'Đã thiết lập mật khẩu.' });
+    setMsg({ ok: true, text: has ? 'Password changed.' : 'Password set.' });
     clearFields();
   };
 
@@ -143,13 +143,13 @@ function Security() {
       setMsg({ ok: false, text: err });
       return;
     }
-    setMsg({ ok: true, text: 'Đã xóa mật khẩu của tài khoản này.' });
+    setMsg({ ok: true, text: 'Password removed for this account.' });
     clearFields();
   };
 
   return (
     <section className="st-section">
-      <h3>Mật khẩu tài khoản</h3>
+      <h3>Account password</h3>
       <div className="st-row">
         {ACCOUNTS.map((t) => (
           <button
@@ -167,26 +167,26 @@ function Security() {
       </div>
       <div className="sec-card">
         <div>
-          {ACCOUNT_NAME[acct]}: <b className={has ? 'sec-set' : 'sec-unset'}>{has ? 'Đã đặt mật khẩu' : 'Chưa đặt mật khẩu'}</b>
+          {ACCOUNT_NAME[acct]}: <b className={has ? 'sec-set' : 'sec-unset'}>{has ? 'Password set' : 'No password set'}</b>
         </div>
       </div>
 
       {!editable ? (
-        <div className="sec-err">Cần quyền {ROLE_SHORT[acct]} để thay đổi mật khẩu tài khoản này.</div>
+        <div className="sec-err">Requires {ROLE_SHORT[acct]} to change this account's password.</div>
       ) : (
         <div className="sec-form">
           {has && (
-            <input className="input" type="password" placeholder="Mật khẩu hiện tại" value={oldP} onChange={(e) => setOldP(e.target.value)} />
+            <input className="input" type="password" placeholder="Current password" value={oldP} onChange={(e) => setOldP(e.target.value)} />
           )}
-          <input className="input" type="password" placeholder="Mật khẩu mới (ít nhất 4 ký tự)" value={newP} onChange={(e) => setNewP(e.target.value)} />
-          <input className="input" type="password" placeholder="Nhập lại mật khẩu mới" value={conf} onChange={(e) => setConf(e.target.value)} />
+          <input className="input" type="password" placeholder="New password (at least 4 characters)" value={newP} onChange={(e) => setNewP(e.target.value)} />
+          <input className="input" type="password" placeholder="Re-enter new password" value={conf} onChange={(e) => setConf(e.target.value)} />
           <div className="st-row">
             <button className="btn primary" onClick={submitSet} disabled={!newP || !conf || (has && !oldP)}>
-              {has ? 'Đổi mật khẩu' : 'Thiết lập mật khẩu'}
+              {has ? 'Change password' : 'Set password'}
             </button>
             {has && (
               <button className="btn" onClick={submitRemove} disabled={!oldP}>
-                Xóa mật khẩu
+                Remove password
               </button>
             )}
           </div>

@@ -29,9 +29,9 @@ interface ShellValue {
   crash: (code: string, detail?: string) => void;
   reboot: () => void;
   openRun: () => void;
-  /** Chặn cứng: đủ quyền thì chạy action, không thì báo lỗi. Không bao giờ mở UAC. */
+  
   authorize: (need: Role, verb: string, name: string, action: () => void) => void;
-  /** Chuyển sang màn hình đăng nhập để chọn tài khoản khác (giữ các cửa sổ đang mở). */
+  
   switchUser: () => void;
   trashNode: (node: VfsNode) => void;
   rename: (node: VfsNode) => void;
@@ -40,10 +40,7 @@ interface ShellValue {
 
 const ShellCtx = createContext<ShellValue | null>(null);
 
-/**
- * Điều phối hành vi chung: mở app, định tuyến tệp, thao tác tệp (kiểm tra quyền ở cả
- * shell lẫn tầng VFS), BSOD, hộp thoại Run/Đổi tên/Từ chối truy cập và khởi động lại.
- */
+
 export function ShellProvider({
   children,
   onReboot,
@@ -72,7 +69,7 @@ export function ShellProvider({
   };
 
   const newNotepad = () => {
-    const f = createFile(DESKTOP_ID, 'Tài liệu mới', '.txt');
+    const f = createFile(DESKTOP_ID, 'New document', '.txt');
     open('notepad', { data: { fileId: f.id }, title: f.name });
   };
 
@@ -91,15 +88,15 @@ export function ShellProvider({
     sfx.open();
     if (appId === 'notepad') newNotepad();
     else if (appId === 'word') {
-      const f = createFile(DOCS_ID, 'Tài liệu', '.doc.html');
+      const f = createFile(DOCS_ID, 'Document', '.doc.html');
       open('word', { data: { fileId: f.id }, title: f.name });
     } else if (appId === 'excel') {
-      const f = createFile(DOCS_ID, 'Bảng tính', '.csv');
+      const f = createFile(DOCS_ID, 'Spreadsheet', '.csv');
       open('excel', { data: { fileId: f.id }, title: f.name });
     } else open(appId, opts);
   };
 
-  // Chặn cứng: không có UAC ở đây. Chỉ tài khoản đủ quyền mới chạy được.
+  // Hard block: no UAC here. Only accounts with enough privilege can run it.
   const authorize = (need: Role, verb: string, name: string, action: () => void) => {
     if (RANK[role] >= RANK[need]) action();
     else setDenied(denyMessage(need, verb, name, role));
@@ -112,8 +109,8 @@ export function ShellProvider({
   };
 
   const resetAll = () => {
-    if (!window.confirm('Xóa toàn bộ dữ liệu, cửa sổ và cài đặt, đưa hệ thống về trạng thái ban đầu?')) return;
-    authorize('admin', 'đặt lại toàn bộ dữ liệu', '', doReset);
+    if (!window.confirm('Erase all data, windows and settings, and return the system to its initial state?')) return;
+    authorize('admin', 'reset all data', '', doReset);
   };
 
   const crash = (code: string, detail?: string) => {
@@ -122,7 +119,7 @@ export function ShellProvider({
     setBsod({ code, detail });
   };
 
-  // VFS gọi về đây khi có thao tác bị từ chối hoặc phá hủy tệp cốt lõi.
+  // The VFS calls back here when an action is denied or destroys a core file.
   useEffect(() => {
     setSystemHandlers({
       onCorrupt: (info) => {
@@ -143,14 +140,14 @@ export function ShellProvider({
   };
 
   const trashNode = (node: VfsNode) => {
-    authorize(requiredForSubtree(tree, node.id), 'xóa', node.name, () =>
+    authorize(requiredForSubtree(tree, node.id), 'delete', node.name, () =>
       dispatch({ type: 'trash', id: node.id }),
     );
   };
 
   const saveNode = (id: string, content: string, done?: () => void) => {
     const name = tree[id]?.name ?? '';
-    authorize(requiredRoleFor(tree, id), 'ghi đè', name, () => {
+    authorize(requiredRoleFor(tree, id), 'overwrite', name, () => {
       dispatch({ type: 'update', id, content });
       done?.();
     });
@@ -160,7 +157,7 @@ export function ShellProvider({
     const name = raw.trim();
     const err = validateName(tree, node, name);
     if (err) return err;
-    authorize(requiredRoleFor(tree, node.id), 'đổi tên', node.name, () => {
+    authorize(requiredRoleFor(tree, node.id), 'rename', node.name, () => {
       dispatch({ type: 'rename', id: node.id, name });
       setRenaming(null);
     });
@@ -192,13 +189,13 @@ export function ShellProvider({
       bsod: () => crash('MANUALLY_INITIATED_CRASH'),
     };
     const fn = table[c];
-    if (!fn) return `SomeOS không thể tìm thấy '${raw.trim()}'. Kiểm tra lại tên.`;
+    if (!fn) return `SomeOS cannot find '${raw.trim()}'. Check the name.`;
     setRunOpen(false);
     fn();
     return null;
   };
 
-  // Phím tắt: Win+R (Meta+R) mở Run, Ctrl+Shift+Esc mở Task Manager.
+  // Shortcuts: Win+R (Meta+R) opens Run, Ctrl+Shift+Esc opens Task Manager.
   const launchRef = useRef(launch);
   launchRef.current = launch;
   useEffect(() => {
@@ -249,6 +246,6 @@ export function ShellProvider({
 
 export function useShell(): ShellValue {
   const v = useContext(ShellCtx);
-  if (!v) throw new Error('useShell phải được dùng bên trong ShellProvider');
+  if (!v) throw new Error('useShell must be used inside ShellProvider');
   return v;
 }

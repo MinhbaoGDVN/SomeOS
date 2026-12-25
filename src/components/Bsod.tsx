@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { isCorrupt } from '../system/integrity';
 
-/** Thời gian thanh "thu thập thông tin lỗi" chạy đến 100% (ms). Không tự khởi động lại. */
+
 const COLLECT_MS = 2500;
 const TICK_MS = 50;
 
@@ -15,13 +15,10 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
-/** Vùng trống (quiet zone) theo chuẩn QR. */
+
 const QUIET = 4;
 
-/**
- * Màn hình lỗi xanh (BSOD). Không tự khởi động lại: chỉ reboot khi người dùng
- * bấm Khởi động lại hoặc nhấn Enter / R.
- */
+
 export function Bsod({ code, detail, onReboot }: { code: string; detail?: string; onReboot: () => void }) {
   const [pct, setPct] = useState(0);
   const [showDetail, setShowDetail] = useState(false);
@@ -30,7 +27,7 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
   const module = detail ?? 'kernel.someos';
   const ref = useMemo(() => '0x' + hash(code + module).toString(16).toUpperCase().padStart(8, '0'), [code, module]);
 
-  // Ma trận QR thật (sửa lỗi mức M) chứa thông tin lỗi để quét bằng điện thoại.
+  // Real QR matrix (error correction M) containing the error info for phone scanning.
   const qr = useMemo(() => {
     const payload = `SomeOS BSOD | Stop: ${code} | Ref: ${ref} | Module: ${module}`;
     const { modules } = QRCode.create(payload, { errorCorrectionLevel: 'M' });
@@ -50,7 +47,7 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
   }, []);
 
   useEffect(() => {
-    // Chặn mọi phím khác khi đang ở BSOD.
+    // Block all other keys while on the BSOD.
     const onKey = (e: KeyboardEvent) => {
       e.stopImmediatePropagation();
       if (e.key === 'Enter' || e.key.toLowerCase() === 'r') {
@@ -69,22 +66,22 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
       <div className="bsod-wrap">
         <header className="bsod-head">
           <div className="bsod-face" aria-hidden="true">:(</div>
-          <h1 className="bsod-title">SomeOS đã gặp sự cố và cần khởi động lại.</h1>
+          <h1 className="bsod-title">SomeOS ran into a problem and needs to restart.</h1>
           <p className="bsod-sub">
-            Chúng tôi đang thu thập một số thông tin lỗi và sau đó bạn có thể khởi động lại.
+            We are collecting some error information. You can restart afterwards.
           </p>
 
-          <div className="bsod-progress" aria-label="Tiến trình thu thập thông tin lỗi">
+          <div className="bsod-progress" aria-label="Error collection progress">
             <div className="bsod-bar">
               <div className="bsod-fill" style={{ width: `${pct}%` }} />
             </div>
             <span className="bsod-pct">{Math.floor(pct)}%</span>
           </div>
-          <p className="bsod-status">{done ? 'Đã thu thập xong. Nhấn Khởi động lại để tiếp tục.' : 'Đang thu thập thông tin lỗi...'}</p>
+          <p className="bsod-status">{done ? 'Collection complete. Press Restart to continue.' : 'Collecting error information...'}</p>
 
           {corrupt && (
             <div className="bsod-recovery">
-              Tệp hệ thống cốt lõi bị hỏng. Sau khi khởi động lại, máy sẽ vào màn hình <b>Recovery</b> để cài lại SomeOS.
+              Core system files are corrupt. After restarting, the machine will open the <b>Recovery</b> screen to reinstall SomeOS.
             </div>
           )}
         </header>
@@ -96,7 +93,7 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
               className="bsod-qr"
               shapeRendering="crispEdges"
               role="img"
-              aria-label="Mã QR thông tin lỗi"
+              aria-label="Error info QR code"
             >
               <rect x="0" y="0" width={qr.total} height={qr.total} fill="#fff" />
               <path d={qr.d} fill="#000" />
@@ -104,33 +101,33 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
           </div>
 
           <dl className="bsod-kv">
-            <dt>Mã dừng</dt>
+            <dt>Stop code</dt>
             <dd>{code}</dd>
-            <dt>Module / Chi tiết lỗi</dt>
+            <dt>Module / Error details</dt>
             <dd className="bsod-module">{module}</dd>
-            <dt>Mã tham chiếu</dt>
+            <dt>Reference code</dt>
             <dd>{ref}</dd>
           </dl>
         </section>
 
-        <p className="bsod-hint">Để biết thêm thông tin, hãy truy cập someos://support</p>
+        <p className="bsod-hint">For more information, visit someos://support</p>
 
         <div className="bsod-actions">
           <button className="bsod-btn" onClick={onReboot} autoFocus>
-            Khởi động lại
+            Restart
           </button>
           <button className="bsod-link" onClick={() => setShowDetail((s) => !s)}>
-            {showDetail ? 'Ẩn chi tiết' : 'Xem chi tiết'}
+            {showDetail ? 'Hide details' : 'View details'}
           </button>
         </div>
 
         {showDetail && (
           <pre className="bsod-detail">
-            {`Mã dừng: ${code}\nModule: ${module}\nBắt đầu: ${startedAt}\nTham chiếu: ${ref}\nTrạng thái hệ thống: ${corrupt ? 'Hỏng (cần Recovery)' : 'Bình thường'}`}
+            {`Stop code: ${code}\nModule: ${module}\nStarted: ${startedAt}\nReference: ${ref}\nSystem state: ${corrupt ? 'Corrupt (Recovery needed)' : 'Normal'}`}
           </pre>
         )}
 
-        <div className="bsod-foot">Nhấn Enter hoặc R để khởi động lại.</div>
+        <div className="bsod-foot">Press Enter or R to restart.</div>
       </div>
     </div>
   );

@@ -54,7 +54,7 @@ export function Taskbar({
           onChange={(e) => setQ(e.target.value)}
           onBlur={() => setQ('')}
           onKeyDown={onSearchKey}
-          placeholder="Tìm kiếm"
+          placeholder="Search"
           spellCheck={false}
         />
       </div>
@@ -87,7 +87,7 @@ export function Taskbar({
               {n.name}
             </button>
           ))}
-          {!appHits.length && !fileHits.length && <div className="pop-empty">Không có kết quả</div>}
+          {!appHits.length && !fileHits.length && <div className="pop-empty">No results</div>}
         </div>
       )}
 
@@ -119,7 +119,7 @@ export function Taskbar({
           <Icon name="volume" size={15} />
           <Icon name="battery" size={15} />
         </div>
-        <button className={`clock${acOpen ? ' on' : ''}`} data-overlay onClick={onToggleAc} title="Trung tâm thông báo">
+        <button className={`clock${acOpen ? ' on' : ''}`} data-overlay onClick={onToggleAc} title="Action Center">
           <span>{fmtTime(now)}</span>
           <span>{fmtDate(now)}</span>
         </button>

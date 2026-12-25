@@ -64,7 +64,7 @@ export function SpreadsheetApp({ fileId }: { fileId?: string }) {
       dispatch({ type: 'update', id: savedId, content: csv });
     } else {
       const id = uid();
-      const name = uniqueName(tree, DOCS_ID, 'Bảng tính', '.csv');
+      const name = uniqueName(tree, DOCS_ID, 'Spreadsheet', '.csv');
       dispatch({ type: 'create', node: { id, name, type: 'file', parentId: DOCS_ID, content: csv } });
       setSavedId(id);
     }
@@ -116,9 +116,9 @@ export function SpreadsheetApp({ fileId }: { fileId?: string }) {
     <div className="xl" onKeyDown={onKey} tabIndex={0}>
       <div className="xl-toolbar">
         <button className="btn ghost" onClick={save}>
-          Lưu (Ctrl+S)
+          Save (Ctrl+S)
         </button>
-        <span className="xl-hint">Hàm: SUM, AVERAGE/AVG, MIN, MAX · Toán tử + − * / · Ví dụ =SUM(A1:A5)*2</span>
+        <span className="xl-hint">Functions: SUM, AVERAGE/AVG, MIN, MAX · Operators + − * / · Example =SUM(A1:A5)*2</span>
       </div>
 
       <div className="xl-formula">
@@ -178,11 +178,11 @@ export function SpreadsheetApp({ fileId }: { fileId?: string }) {
       </div>
 
       <div className="xl-status">
-        <span>Ô {addr(sel.r, sel.c)}</span>
+        <span>Cell {addr(sel.r, sel.c)}</span>
         <span>
-          {COLS} cột × {ROWS} dòng
+          {COLS} columns × {ROWS} rows
         </span>
-        <span className="xl-status-right">{dirty ? 'Chưa lưu' : 'Đã lưu'}</span>
+        <span className="xl-status-right">{dirty ? 'Unsaved' : 'Saved'}</span>
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ import { SpreadsheetApp } from './SpreadsheetApp';
 import { TaskManager } from './TaskManager';
 import { Browser } from './Browser';
 
-/** Ánh xạ appId -> component. Thêm app mới: khai báo trong wm/appMeta.ts rồi thêm case ở đây. */
+
 export function renderApp(win: WindowState) {
   switch (win.appId) {
     case 'explorer':

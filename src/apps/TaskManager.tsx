@@ -24,9 +24,9 @@ interface Stat {
 }
 
 const BG_INIT: Bg[] = [
-  { id: 'shell', name: 'SomeShell.exe', desc: 'Vỏ hệ điều hành', running: true, cpu: 2.0, ram: 48.0, critical: true },
-  { id: 'audio', name: 'AudioSvc.exe', desc: 'Dịch vụ âm thanh', running: true, cpu: 1.0, ram: 22.0 },
-  { id: 'vfs', name: 'VfsDaemon.exe', desc: 'Đồng bộ VFS và localStorage', running: true, cpu: 1.0, ram: 31.0 },
+  { id: 'shell', name: 'SomeShell.exe', desc: 'OS shell', running: true, cpu: 2.0, ram: 48.0, critical: true },
+  { id: 'audio', name: 'AudioSvc.exe', desc: 'Audio service', running: true, cpu: 1.0, ram: 22.0 },
+  { id: 'vfs', name: 'VfsDaemon.exe', desc: 'Syncs VFS and localStorage', running: true, cpu: 1.0, ram: 31.0 },
 ];
 
 const HIST = 60;
@@ -35,7 +35,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const push = (arr: number[], v: number) => [...arr.slice(-(HIST - 1)), v];
 const last = (arr: number[]) => arr[arr.length - 1] ?? 0;
 
-/** Số liệu hiển thị nguyên bản, không làm tròn. */
+
 const raw = (n: number) => String(n);
 
 function Graph({ data, max, color, label, value }: { data: number[]; max: number; color: string; label: string; value: string }) {
@@ -69,7 +69,7 @@ export function TaskManager() {
   const [netH, setNetH] = useState<number[]>(() => Array(HIST).fill(20));
   const [storageKb, setStorageKb] = useState(0);
 
-  // Ref để interval luôn đọc số liệu mới nhất.
+  // Ref so the interval always reads the latest data.
   const live = useRef({ ids: [] as string[], stats: winStats, bg });
   live.current = { ids: windows.map((w) => w.id), stats: winStats, bg };
 
@@ -111,8 +111,8 @@ export function TaskManager() {
     setBg((bs) => bs.map((b) => (b.id === id ? { ...b, running, cpu: running ? b.cpu : 0 } : b)));
 
   const endBg = (b: Bg) => {
-    if (b.critical) guard('SYSTEM', () => crash('CRITICAL_PROCESS_DIED', b.name), `Kết thúc ${b.name}`);
-    else guard('admin', () => setRunning(b.id, false), `Kết thúc ${b.name}`);
+    if (b.critical) guard('SYSTEM', () => crash('CRITICAL_PROCESS_DIED', b.name), `End ${b.name}`);
+    else guard('admin', () => setRunning(b.id, false), `End ${b.name}`);
   };
 
   const tabBtn = (t: Tab, label: string) => (
@@ -124,7 +124,7 @@ export function TaskManager() {
   const userBtn = (r: Role, label: string, need: Role) => (
     <button
       className={`btn${role === r ? ' primary' : ''}`}
-      onClick={() => guard(need, () => {}, `Chuyển sang ${label}`, true)}
+      onClick={() => guard(need, () => {}, `Switch to ${label}`, true)}
     >
       {label}
     </button>
@@ -133,18 +133,18 @@ export function TaskManager() {
   return (
     <div className="tm">
       <div className="tm-tabs">
-        {tabBtn('proc', 'Tiến trình')}
-        {tabBtn('perf', 'Hiệu năng')}
-        {tabBtn('users', 'Người dùng')}
+        {tabBtn('proc', 'Processes')}
+        {tabBtn('perf', 'Performance')}
+        {tabBtn('users', 'User')}
       </div>
 
       {tab === 'proc' && (
         <div className="tm-body">
           <div className="tm-row tm-head">
-            <span>Tên</span>
+            <span>Name</span>
             <span>CPU</span>
             <span>RAM</span>
-            <span>Thao tác</span>
+            <span>Actions</span>
           </div>
           {windows.map((w) => {
             const s = winStats[w.id] ?? { cpu: 0, ram: 0 };
@@ -158,7 +158,7 @@ export function TaskManager() {
                 <span className="tm-num">{raw(s.ram)} MB</span>
                 <span className="tm-actions">
                   <button className="btn" onClick={() => close(w.id)}>
-                    Kết thúc tác vụ
+                    End task
                   </button>
                   <button
                     className="btn ghost"
@@ -167,15 +167,15 @@ export function TaskManager() {
                       launch(w.appId);
                     }}
                   >
-                    Khởi động lại
+                    Restart
                   </button>
                 </span>
               </div>
             );
           })}
-          {windows.length === 0 && <div className="tm-empty">Không có ứng dụng nào đang mở.</div>}
+          {windows.length === 0 && <div className="tm-empty">No apps are open.</div>}
 
-          <div className="tm-sep">Tiến trình nền</div>
+          <div className="tm-sep">Background processes</div>
           {bg.map((b) => (
             <div key={b.id} className={`tm-row${b.running ? '' : ' stopped'}`}>
               <span className="tm-name">{b.name}</span>
@@ -184,11 +184,11 @@ export function TaskManager() {
               <span className="tm-actions">
                 {b.running ? (
                   <button className="btn" onClick={() => endBg(b)}>
-                    Kết thúc
+                    End
                   </button>
                 ) : (
                   <button className="btn" onClick={() => setRunning(b.id, true)}>
-                    Khởi động
+                    Start
                   </button>
                 )}
                 <span className="tm-desc">{b.desc}</span>
@@ -203,20 +203,20 @@ export function TaskManager() {
           <Graph data={cpuH} max={100} color="#38bdf8" label="CPU" value={`${raw(last(cpuH))}%`} />
           <Graph data={ramH} max={16384} color="#a78bfa" label="RAM" value={`${raw(last(ramH))} MB / 16384 MB`} />
           <Graph data={stoH} max={100} color="#34d399" label="VFS Storage (localStorage)" value={`${raw(storageKb)} KB / 5120 KB`} />
-          <Graph data={netH} max={150} color="#fb923c" label="Mạng (giả lập)" value={`${raw(last(netH))} KB/s`} />
+          <Graph data={netH} max={150} color="#fb923c" label="Network (simulated)" value={`${raw(last(netH))} KB/s`} />
         </div>
       )}
 
       {tab === 'users' && (
         <div className="tm-body tm-users">
           <div className="tm-current">
-            Quyền hiện tại: <b>{ROLE_LABEL[role]}</b>
+            Current role: <b>{ROLE_LABEL[role]}</b>
           </div>
           <div className="tm-user-row">
             {userBtn('admin', 'Administrator', 'admin')}
             {userBtn('SYSTEM', 'SYSTEM', 'SYSTEM')}
           </div>
-          <p className="tm-note">Nâng quyền sẽ hiện hộp thoại UAC. Quay về user nên dùng Settings &gt; Security (cần mật khẩu).</p>
+          <p className="tm-note">Elevating shows a UAC prompt. To return to user, use Settings &gt; Security (password required).</p>
         </div>
       )}
     </div>

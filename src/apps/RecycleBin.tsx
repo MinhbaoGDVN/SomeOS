@@ -20,11 +20,11 @@ export function RecycleBin() {
     setSelected(null);
   };
 
-  // Xóa vĩnh viễn cần quyền Administrator. Tệp cốt lõi bị chặn ở lớp VFS.
+  // Permanent delete needs Administrator. Core files are blocked at the VFS layer.
   const purge = () => {
     if (!sel) return;
     const id = sel.id;
-    authorize('admin', 'xóa vĩnh viễn', sel.name, () => {
+    authorize('admin', 'permanently delete', sel.name, () => {
       dispatch({ type: 'purge', id });
       setSelected(null);
     });
@@ -32,7 +32,7 @@ export function RecycleBin() {
 
   const emptyBin = () => {
     const ids = items.map((n) => n.id);
-    authorize('admin', 'làm trống thùng rác', '', () => {
+    authorize('admin', 'empty the Recycle Bin', '', () => {
       ids.forEach((id) => dispatch({ type: 'purge', id }));
       setConfirmEmpty(false);
       setSelected(null);
@@ -43,24 +43,24 @@ export function RecycleBin() {
     <div className="rb">
       <div className="ex-ribbon">
         <button className="btn ghost" onClick={restore} disabled={!sel}>
-          <Icon name="undo" /> Khôi phục
+          <Icon name="undo" /> Restore
         </button>
         <button className="btn ghost" disabled={!sel || sel.type !== 'file'} onClick={() => sel && openNode(sel)}>
           <Icon name="eye" /> Xem
         </button>
         <button className="btn ghost" onClick={purge} disabled={!sel}>
-          <Icon name="close" /> Xóa vĩnh viễn
+          <Icon name="close" /> Delete permanently
         </button>
         <span className="sep" />
         {confirmEmpty ? (
           <>
-            <span className="warn">Xóa vĩnh viễn tất cả?</span>
-            <button className="btn danger" onClick={emptyBin}>Có</button>
-            <button className="btn ghost" onClick={() => setConfirmEmpty(false)}>Không</button>
+            <span className="warn">Permanently delete everything?</span>
+            <button className="btn danger" onClick={emptyBin}>Yes</button>
+            <button className="btn ghost" onClick={() => setConfirmEmpty(false)}>No</button>
           </>
         ) : (
           <button className="btn ghost" disabled={!items.length} onClick={() => setConfirmEmpty(true)}>
-            Làm trống thùng rác
+            Empty Recycle Bin
           </button>
         )}
       </div>
@@ -71,7 +71,7 @@ export function RecycleBin() {
           if (e.target === e.currentTarget) setSelected(null);
         }}
       >
-        {items.length === 0 && <div className="ex-empty">Thùng rác trống.</div>}
+        {items.length === 0 && <div className="ex-empty">Recycle Bin is empty.</div>}
         {items.map((n) => (
           <button
             key={n.id}
@@ -83,12 +83,12 @@ export function RecycleBin() {
           >
             <Icon name={n.type === 'folder' ? 'folder' : 'file'} size={16} />
             <span className="rb-name">{n.name}</span>
-            <span className="rb-meta">{n.type === 'folder' ? 'Thư mục' : 'Tệp văn bản'}</span>
+            <span className="rb-meta">{n.type === 'folder' ? 'Folder' : 'Text file'}</span>
           </button>
         ))}
       </div>
 
-      <div className="ex-status">{items.length} mục</div>
+      <div className="ex-status">{items.length} items</div>
     </div>
   );
 }

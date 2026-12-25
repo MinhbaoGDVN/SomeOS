@@ -16,10 +16,10 @@ export function RunDialog({ onClose, onRun }: { onClose: () => void; onRun: (cmd
     <div className="modal-backdrop" onPointerDown={onClose}>
       <div className="modal run" onPointerDown={(e) => e.stopPropagation()}>
         <div className="modal-title">
-          <Icon name="run" size={18} /> Chạy
+          <Icon name="run" size={18} /> Run
         </div>
         <p>
-          Nhập tên ứng dụng: explorer, notepad, calc, taskmgr, code, word, excel, paint, someweb, settings, music, bsod.
+          Enter an app name: explorer, notepad, calc, taskmgr, code, word, excel, paint, someweb, settings, music, bsod.
         </p>
         <input
           className="input"
@@ -38,7 +38,7 @@ export function RunDialog({ onClose, onRun }: { onClose: () => void; onRun: (cmd
         {err && <div className="modal-error">{err}</div>}
         <div className="modal-actions">
           <button className="btn" onClick={onClose}>
-            Hủy
+            Cancel
           </button>
           <button className="btn primary" onClick={submit}>
             OK

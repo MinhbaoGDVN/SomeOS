@@ -13,13 +13,13 @@ export function Notepad({ fileId }: { fileId?: string }) {
   useEffect(() => {
     setText(node?.content ?? '');
     setSaved(true);
-    // Chỉ nạp lại khi đổi sang tệp khác.
+    // Reload only when switching to another file.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node?.id]);
 
-  if (!node) return <div className="np-msg">Không tìm thấy tệp.</div>;
+  if (!node) return <div className="np-msg">File not found.</div>;
 
-  // Việc kiểm tra quyền và chặn tệp cốt lõi nằm trong saveNode.
+  // Permission checks and core-file protection live in saveNode.
   const save = () => {
     if (!node) return;
     saveNode(node.id, text, () => setSaved(true));
@@ -36,9 +36,9 @@ export function Notepad({ fileId }: { fileId?: string }) {
     <div className="notepad">
       <div className="np-bar">
         <button className="btn ghost" onClick={save} disabled={saved}>
-          <Icon name="check" /> Lưu
+          <Icon name="check" /> Save
         </button>
-        <span className="np-state">{saved ? 'Đã lưu' : 'Chưa lưu'} · Ctrl+S</span>
+        <span className="np-state">{saved ? 'Saved' : 'Unsaved'} · Ctrl+S</span>
       </div>
       <textarea
         className="np-text"

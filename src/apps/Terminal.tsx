@@ -15,27 +15,27 @@ interface Line {
 const bannerFor = (role: Role): Line[] => [
   { text: 'SomeOS PowerShell' },
   { text: '(C) SomeOS. Sandbox mode.' },
-  { text: `Quyền hiện tại: ${ROLE_LABEL[role]}`, kind: 'info' },
+  { text: `Current role: ${ROLE_LABEL[role]}`, kind: 'info' },
   { text: '' },
-  { text: "Gõ 'help' để xem danh sách lệnh." },
+  { text: "Type 'help' to see the command list." },
   { text: '' },
 ];
 
 const HELP: Line[] = [
-  { text: 'Các lệnh có sẵn:' },
-  { text: '  help                   Hiển thị trợ giúp' },
-  { text: '  ls, dir                Liệt kê thư mục hiện tại' },
-  { text: '  cd <đường dẫn>         Đổi thư mục (cd .. để lùi lại)' },
-  { text: '  cat, type <tệp>        Xem nội dung tệp' },
-  { text: '  echo <nội dung>        In lại nội dung' },
-  { text: '  date                   Hiển thị ngày giờ hệ thống' },
-  { text: '  whoami                 Tên người dùng và cấp quyền' },
-  { text: '  sudo <lệnh> / elevate  Nâng lên Administrator (UAC)' },
-  { text: '  psexec -s              Chuyển sang NT AUTHORITY\\SYSTEM (UAC)' },
-  { text: '  taskmgr                Mở Task Manager' },
-  { text: '  someweb                Mở SomeWeb (alias: browser, edge, chrome)' },
-  { text: '  bsod, crash            Gây lỗi hệ thống (BSOD)' },
-  { text: '  clear, cls             Xóa màn hình' },
+  { text: 'Available commands:' },
+  { text: '  help                   Show help' },
+  { text: '  ls, dir               List the current folder' },
+  { text: '  cd <path>            Change folder (cd .. to go up)' },
+  { text: '  cat, type <file>    View file contents' },
+  { text: '  echo <text>          Print the text back' },
+  { text: '  date                   Show the system date and time' },
+  { text: '  whoami                 Show the user and role' },
+  { text: '  sudo <cmd> / elevate  Elevate to Administrator (UAC)' },
+  { text: '  psexec -s              Switch to NT AUTHORITY\\SYSTEM (UAC)' },
+  { text: '  taskmgr              Open Task Manager' },
+  { text: '  someweb               Open SomeWeb (alias: browser, edge, chrome)' },
+  { text: '  bsod, crash            Trigger a system error (BSOD)' },
+  { text: '  clear, cls             Clear the screen' },
 ];
 
 const promptTag = (r: Role) => (r === 'SYSTEM' ? '[SYSTEM] ' : r === 'admin' ? '[Admin] ' : '');
@@ -70,12 +70,12 @@ export function Terminal() {
       case 'ls':
       case 'dir': {
         const kids = childrenOf(tree, cwdId);
-        const out: Line[] = [{ text: `    Thư mục: ${pathOf(tree, cwdId)}` }, { text: '' }];
+        const out: Line[] = [{ text: `    Folder: ${pathOf(tree, cwdId)}` }, { text: '' }];
         for (const n of kids) {
           const tag = n.type === 'folder' ? '<DIR>      ' : `${String(n.content?.length ?? 0).padStart(9)} `;
           out.push({ text: `${tag} ${n.name}` });
         }
-        if (!kids.length) out.push({ text: '(trống)' });
+        if (!kids.length) out.push({ text: '(empty)' });
         return out;
       }
 
@@ -86,11 +86,11 @@ export function Terminal() {
         const id = resolvePath(tree, cwdId, target);
         if (!id) {
           sfx.error();
-          return [{ text: 'Không tìm thấy đường dẫn được chỉ định.', kind: 'err' }];
+          return [{ text: 'The specified path was not found.', kind: 'err' }];
         }
         if (tree[id].type !== 'folder') {
           sfx.error();
-          return [{ text: 'Đường dẫn này không phải thư mục.', kind: 'err' }];
+          return [{ text: 'This path is not a folder.', kind: 'err' }];
         }
         setCwd(id);
         return [];
@@ -99,14 +99,14 @@ export function Terminal() {
       case 'cat':
       case 'type': {
         const name = args.join(' ');
-        if (!name) return [{ text: 'Cú pháp: cat <tệp>', kind: 'err' }];
+        if (!name) return [{ text: 'Usage: cat <file>', kind: 'err' }];
         const id = resolvePath(tree, cwdId, name);
         const node = id ? tree[id] : undefined;
         if (!node || node.type !== 'file') {
           sfx.error();
-          return [{ text: 'Không tìm thấy tệp.', kind: 'err' }];
+          return [{ text: 'File not found.', kind: 'err' }];
         }
-        if (node.content?.startsWith('data:image')) return [{ text: `[ảnh PNG, ${node.name}] Mở bằng Paint để xem.`, kind: 'info' }];
+        if (node.content?.startsWith('data:image')) return [{ text: `[PNG image, ${node.name}] Open with Paint to view.`, kind: 'info' }];
         return (node.content ?? '').split(/\r?\n/).map((t) => ({ text: t }));
       }
 
@@ -119,7 +119,7 @@ export function Terminal() {
       case 'whoami':
         return [
           { text: 'someos-pc\\player' },
-          { text: `Quyền: ${ROLE_LABEL[role]}`, kind: 'info' },
+          { text: `Role: ${ROLE_LABEL[role]}`, kind: 'info' },
         ];
 
       case 'sudo':
@@ -129,23 +129,23 @@ export function Terminal() {
           'admin',
           () => {
             const extra = rest ? exec(rest) : [];
-            setLines((prev) => [...prev, { text: 'Đã nâng quyền lên Administrator.', kind: 'info' }, ...extra]);
+            setLines((prev) => [...prev, { text: 'Elevated to Administrator.', kind: 'info' }, ...extra]);
           },
-          rest ? `Chạy: ${rest}` : 'Terminal PowerShell',
+          rest ? `Run: ${rest}` : 'Terminal PowerShell',
         );
         return [];
       }
 
       case 'psexec': {
-        if (!args.includes('-s')) return [{ text: 'Cú pháp: psexec -s', kind: 'err' }];
+        if (!args.includes('-s')) return [{ text: 'Usage: psexec -s', kind: 'err' }];
         guard(
           'SYSTEM',
           () =>
             setLines((prev) => [
               ...prev,
-              { text: 'Đã chuyển sang NT AUTHORITY\\SYSTEM. System32 đã mở khóa để ghi.', kind: 'info' },
+              { text: 'Switched to NT AUTHORITY\\SYSTEM. System32 is unlocked for writing.', kind: 'info' },
             ]),
-          'PsExec (đặc quyền SYSTEM)',
+          'PsExec (SYSTEM privilege)',
           true,
         );
         return [];
@@ -156,11 +156,11 @@ export function Terminal() {
       case 'edge':
       case 'chrome':
         launch('browser');
-        return [{ text: 'Đang mở SomeWeb...', kind: 'info' }];
+        return [{ text: 'Opening SomeWeb...', kind: 'info' }];
 
       case 'taskmgr':
         launch('taskmgr');
-        return [{ text: 'Đang mở Task Manager...', kind: 'info' }];
+        return [{ text: 'Opening Task Manager...', kind: 'info' }];
 
       case 'bsod':
       case 'crash':
@@ -171,7 +171,7 @@ export function Terminal() {
         sfx.error();
         return [
           {
-            text: `'${parts[0]}' không được nhận dạng là lệnh nội bộ hoặc bên ngoài. Gõ 'help' để xem danh sách.`,
+            text: `'${parts[0]}' is not recognized as an internal or external command. Type 'help' to see the list.`,
             kind: 'err',
           },
         ];

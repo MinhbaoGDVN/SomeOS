@@ -3,19 +3,19 @@ import { Icon } from '../components/Icon';
 import { RANK, ROLE_SHORT, type Role } from './types';
 
 const KEY = 'someos.session.v1';
-/** Mật khẩu mặc định của tài khoản user, dễ nhớ cho môi trường giả lập. */
+
 export const DEFAULT_PASSWORD = '1234';
 
 type Passwords = Record<Role, string | null>;
 
 interface SessState {
-  /** Tài khoản đang đăng nhập. */
+  
   role: Role;
-  /** Mật khẩu của từng tài khoản; null nghĩa là chưa đặt. */
+  
   passwords: Passwords;
 }
 
-/** undefined -> mặc định; null -> chưa đặt; chuỗi rỗng -> chưa đặt; chuỗi -> mật khẩu. */
+
 function norm(v: unknown, fallback: string | null): string | null {
   if (v === undefined) return fallback;
   if (v === null) return null;
@@ -39,7 +39,7 @@ function load(): SessState {
         SYSTEM: norm(raw.passwords.SYSTEM, null),
       };
     } else if (raw && 'password' in raw) {
-      // Bản lưu cũ chỉ có mật khẩu của user.
+      // The old save only had the user password.
       passwords.user = norm(raw.password, DEFAULT_PASSWORD);
     }
     return { role, passwords };
@@ -52,7 +52,7 @@ interface Uac {
   need: Role;
   reason: string;
   action: () => void;
-  /** true: nâng quyền lâu dài. false: chỉ cho phép đúng thao tác này. */
+  
   persist: boolean;
 }
 
@@ -60,21 +60,15 @@ interface SessionValue {
   role: Role;
   hasPassword: (r: Role) => boolean;
   setRole: (r: Role) => void;
-  /**
-   * Chạy action nếu đủ quyền; nếu không, hiện UAC. Chỉ khi người dùng bấm "Có"
-   * action mới chạy. Không bao giờ nâng quyền ngầm.
-   */
+  
   guard: (need: Role, action: () => void, reason?: string, persist?: boolean) => void;
-  /** Kiểm tra mật khẩu của một tài khoản (chưa đặt mật khẩu thì luôn đúng). */
+  
   verify: (r: Role, pwd: string) => boolean;
-  /** Đăng nhập vào một tài khoản; trả về thông báo lỗi hoặc null. */
+  
   signIn: (r: Role, pwd: string) => string | null;
-  /**
-   * Thiết lập / đổi mật khẩu của một tài khoản. Nếu đã có mật khẩu thì bắt buộc
-   * oldPwd đúng và newPwd khác oldPwd. Trả về lỗi hoặc null.
-   */
+  
   setPassword: (r: Role, newPwd: string, confirm: string, oldPwd?: string) => string | null;
-  /** Xóa mật khẩu của một tài khoản (cần mật khẩu hiện tại). */
+  
   removePassword: (r: Role, oldPwd: string) => string | null;
 }
 
@@ -89,7 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(KEY, JSON.stringify(sess));
     } catch {
-      // Bỏ qua khi localStorage đầy.
+      // Ignored when localStorage is full.
     }
   }, [sess]);
 
@@ -111,25 +105,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = (r: Role, pwd: string): string | null => {
-    if (!verify(r, pwd)) return 'Mật khẩu không đúng. Vui lòng thử lại.';
+    if (!verify(r, pwd)) return 'Incorrect password. Please try again.';
     setSess((s) => ({ ...s, role: r }));
     return null;
   };
 
   const setPassword = (r: Role, newPwd: string, confirm: string, oldPwd = ''): string | null => {
     const cur = passwords[r];
-    if (cur !== null && oldPwd !== cur) return 'Mật khẩu hiện tại không đúng.';
-    if (newPwd.length < 4) return 'Mật khẩu mới phải có ít nhất 4 ký tự.';
-    if (newPwd !== confirm) return 'Xác nhận mật khẩu không khớp.';
-    if (cur !== null && newPwd === cur) return 'Mật khẩu mới phải khác mật khẩu cũ.';
+    if (cur !== null && oldPwd !== cur) return 'Current password is incorrect.';
+    if (newPwd.length < 4) return 'New password must be at least 4 characters.';
+    if (newPwd !== confirm) return 'Password confirmation does not match.';
+    if (cur !== null && newPwd === cur) return 'New password must differ from the old one.';
     setSess((s) => ({ ...s, passwords: { ...s.passwords, [r]: newPwd } }));
     return null;
   };
 
   const removePassword = (r: Role, oldPwd: string): string | null => {
     const cur = passwords[r];
-    if (cur === null) return 'Tài khoản này chưa có mật khẩu.';
-    if (oldPwd !== cur) return 'Mật khẩu hiện tại không đúng.';
+    if (cur === null) return 'This account has no password.';
+    if (oldPwd !== cur) return 'Current password is incorrect.';
     setSess((s) => ({ ...s, passwords: { ...s.passwords, [r]: null } }));
     return null;
   };
@@ -169,41 +163,41 @@ function UacDialog({
 }) {
   return (
     <div className="modal-backdrop" onPointerDown={onNo}>
-      <div className="modal uac" role="dialog" aria-label="Kiểm soát tài khoản người dùng" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="modal uac" role="dialog" aria-label="User Account Control" onPointerDown={(e) => e.stopPropagation()}>
         <div className="uac-head">
           <Icon name="shield" size={22} />
-          <b>Kiểm soát tài khoản người dùng</b>
+          <b>User Account Control</b>
         </div>
-        <p>Bạn có muốn cho phép ứng dụng sau thay đổi thiết bị này?</p>
+        <p>Do you want to allow this app to make changes to this device?</p>
         <div className="uac-pub">
           <div>
-            <span>Chương trình</span>
-            <b>{reason || 'Tác vụ hệ thống'}</b>
+            <span>Program</span>
+            <b>{reason || 'System task'}</b>
           </div>
           <div>
-            <span>Nơi xuất bản</span>
-            <b>SomeOS (đã xác minh)</b>
+            <span>Publisher</span>
+            <b>SomeOS (verified)</b>
           </div>
           <div>
-            <span>Quyền yêu cầu</span>
+            <span>Requested role</span>
             <b>{ROLE_SHORT[need]}</b>
           </div>
           <div>
-            <span>Phạm vi</span>
-            <b>{persist ? 'Tài khoản (đến khi hạ quyền)' : 'Chỉ thao tác này'}</b>
+            <span>Scope</span>
+            <b>{persist ? 'Account (until downgraded)' : 'This action only'}</b>
           </div>
         </div>
         {need === 'SYSTEM' && (
           <div className="uac-warn">
-            Chế độ SYSTEM có thể thay đổi các tệp trong System32. Tệp cốt lõi tuyệt đối không được xóa hay sửa.
+            SYSTEM mode can change files in System32. Core files must never be deleted or modified.
           </div>
         )}
         <div className="modal-actions">
           <button className="btn" onClick={onNo}>
-            Không
+            No
           </button>
           <button className="btn primary" onClick={onYes} autoFocus>
-            Có
+            Yes
           </button>
         </div>
       </div>
@@ -213,6 +207,6 @@ function UacDialog({
 
 export function useSession(): SessionValue {
   const v = useContext(SessionCtx);
-  if (!v) throw new Error('useSession phải được dùng bên trong SessionProvider');
+  if (!v) throw new Error('useSession must be used inside SessionProvider');
   return v;
 }

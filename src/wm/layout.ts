@@ -4,7 +4,7 @@ export const TASKBAR_H = 60;
 export const MIN_W = 260;
 export const MIN_H = 180;
 
-/** Vùng làm việc: toàn màn hình trừ taskbar. */
+
 export function getArea(): Rect {
   return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight - TASKBAR_H };
 }

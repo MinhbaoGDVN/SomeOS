@@ -34,16 +34,16 @@ export function markCorrupt(reason: string) {
     const state: IntegrityState = { corrupt: true, reason, at: Date.now() };
     localStorage.setItem(INTEGRITY_KEY, JSON.stringify(state));
   } catch {
-    // Bỏ qua khi localStorage đầy.
+    // Ignored when localStorage is full.
   }
 }
 
-/** Kiểm tra mọi tệp cốt lõi trong bản gốc còn tồn tại và chưa bị xóa. */
+
 export function verifyTree(tree: VfsTree, base: VfsTree): string | null {
   for (const n of Object.values(base)) {
     if (!n.core) continue;
     const cur = tree[n.id];
-    if (!cur || cur.deleted) return `Thiếu tệp hệ thống: ${n.name}`;
+    if (!cur || cur.deleted) return `Missing system file: ${n.name}`;
   }
   return null;
 }
@@ -53,18 +53,18 @@ export function parseBackup(text: string): BackupFile | null {
     const b = JSON.parse(text) as BackupFile;
     if (b && b.app === 'SomeOS' && Array.isArray(b.nodes)) return b;
   } catch {
-    // Không phải JSON hợp lệ.
+    // Not valid JSON.
   }
   return null;
 }
 
-/** Sao lưu dữ liệu người dùng: mọi nút không thuộc vùng hệ thống. */
+
 export function buildBackup(tree: VfsTree): BackupFile {
   const nodes = Object.values(tree).filter((n) => !n.core && requiredRoleFor(tree, n.id) === 'user');
   return { app: 'SomeOS', version: 1, at: Date.now(), nodes };
 }
 
-/** Khôi phục dữ liệu người dùng sau khi cài lại (không ghi đè tệp hệ thống). */
+
 export function takeRestore(tree: VfsTree, base: VfsTree): VfsTree {
   let raw: string | null = null;
   try {
@@ -91,7 +91,7 @@ export function takeRestore(tree: VfsTree, base: VfsTree): VfsTree {
   return next;
 }
 
-/** Cài lại SomeOS: xóa mọi dữ liệu của SomeOS, tùy chọn khôi phục từ sao lưu. */
+
 export function reinstall(backup: BackupFile | null) {
   const keys: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {

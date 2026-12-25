@@ -31,7 +31,7 @@ export interface WindowState extends Rect {
   minimized: boolean;
   maximized: boolean;
   snapped: SnapSide;
-  /** Kích thước/vị trí trước khi phóng to hoặc snap, để khôi phục. */
+  
   restore: Rect | null;
   data: Record<string, string>;
 }

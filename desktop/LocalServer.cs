@@ -5,14 +5,14 @@ using System.Reflection;
 namespace SomeOS;
 
 /// <summary>
-/// HTTP loopback nhẹ (chỉ 127.0.0.1) phục vụ tài nguyên nhúng trong dist/,
-/// có fallback SPA về index.html.
+/// Lightweight HTTP loopback (127.0.0.1 only) serving embedded resources from dist/,
+/// with SPA fallback to index.html.
 /// </summary>
 internal sealed class LocalServer : IDisposable
 {
     /// <summary>
-    /// Cổng ưu tiên cố định: localStorage gắn với origin (gồm cả cổng), nên đổi cổng mỗi lần
-    /// mở sẽ làm mất dữ liệu VFS và cài đặt. Chỉ dùng cổng ngẫu nhiên khi cổng này đang bận.
+    /// Preferred fixed port: localStorage is tied to the origin (including the port), so changing it each time
+    /// would lose VFS data and settings. Use a random port only when this one is busy.
     /// </summary>
     private const int PreferredPort = 47651;
 
@@ -46,7 +46,7 @@ internal sealed class LocalServer : IDisposable
             }
             catch
             {
-                break; // listener đã dừng
+                break; // listener stopped
             }
             _ = Task.Run(() => Handle(ctx));
         }
@@ -60,7 +60,7 @@ internal sealed class LocalServer : IDisposable
             if (path == "/") path = "/index.html";
             string rel = path.TrimStart('/').Replace('\\', '/');
 
-            // Không tìm thấy: tệp có đuôi thì 404; đường dẫn SPA thì trả về index.html.
+            // Not found: files with an extension return 404; SPA routes return index.html.
             string? name = Find(rel) ?? (Path.HasExtension(rel) ? null : Find("index.html"));
             if (name is null)
             {
@@ -80,7 +80,7 @@ internal sealed class LocalServer : IDisposable
         }
         catch
         {
-            try { Write(ctx, 500, "text/plain; charset=utf-8", "Internal Error"u8.ToArray()); } catch { /* bỏ qua */ }
+            try { Write(ctx, 500, "text/plain; charset=utf-8", "Internal Error"u8.ToArray()); } catch {  }
         }
     }
 
@@ -97,7 +97,7 @@ internal sealed class LocalServer : IDisposable
     private static string? Find(string rel) =>
         Resources.TryGetValue("dist/" + rel, out var name) ? name : null;
 
-    /// <summary>Tên tài nguyên có thể chứa '\' trên Windows; chuẩn hóa về '/' để tra cứu.</summary>
+    /// <summary>Resource names may contain '\' on Windows; normalize to '/' for lookup.</summary>
     private static Dictionary<string, string> BuildIndex()
     {
         var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -159,9 +159,9 @@ internal sealed class LocalServer : IDisposable
     public void Dispose()
     {
         _cts?.Cancel();
-        try { _listener.Stop(); } catch { /* đã dừng */ }
+        try { _listener.Stop(); } catch {  }
         _listener.Close();
-        try { _loop?.Wait(1000); } catch { /* bỏ qua */ }
+        try { _loop?.Wait(1000); } catch {  }
         _cts?.Dispose();
     }
 }

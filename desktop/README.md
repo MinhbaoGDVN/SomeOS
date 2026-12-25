@@ -1,9 +1,9 @@
 # SomeOS Desktop
 
-Vỏ WinForms + WebView2 đóng gói bản `dist/` của SomeOS thành `release/SomeOS.exe`.
+WinForms and WebView2 wrapper that packages the SomeOS `dist/` build into `release/SomeOS.exe`.
 
-- Chạy từ thư mục gốc project: `npm run build:exe` (hoặc `build_exe.bat`).
-- Yêu cầu build: .NET 8 SDK, Windows 10/11 x64.
-- Máy người dùng: chỉ cần WebView2 Runtime (Windows 11 đã có sẵn). Không cần cài .NET vì bản build là self-contained.
-- Dung lượng `release/SomeOS.exe` khoảng 100–150 MB do đã gói sẵn .NET 8 runtime.
-- Cổng loopback cố định `47651` để localStorage không mất giữa các lần mở (đổi trong `LocalServer.cs`).
+- Run from the project root: `npm run build:exe` (or `build_exe.bat`).
+- Build requirements: .NET 8 SDK, Windows 10/11 x64.
+- End-user requirements: only the WebView2 Runtime (already included in Windows 11). .NET is not needed because the build is self-contained.
+- The `release/SomeOS.exe` file is about 100–150 MB because it bundles the .NET 8 runtime.
+- The fixed loopback port `47651` keeps localStorage across launches (change it in `LocalServer.cs`).

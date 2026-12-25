@@ -12,7 +12,7 @@ interface CalcState {
 const INIT: CalcState = { display: '0', acc: null, op: null, fresh: false };
 
 function fmt(n: number): string {
-  if (!isFinite(n)) return 'Lỗi';
+  if (!isFinite(n)) return 'Error';
   return String(parseFloat(n.toPrecision(12)));
 }
 
@@ -29,7 +29,7 @@ function apply(a: number, op: Op, b: number): number {
   }
 }
 
-/** Máy trạng thái thuần: trả về state mới và (tuỳ chọn) dòng lịch sử. */
+
 function step(s: CalcState, k: string): { s: CalcState; log?: string } {
   if (/^\d$/.test(k)) {
     if (s.fresh || s.display === '0') return { s: { ...s, display: k, fresh: false } };
@@ -91,7 +91,7 @@ export function Calculator() {
     if (r.log) setHist((h) => [r.log!, ...h].slice(0, 8));
   };
 
-  // Hỗ trợ bàn phím thật.
+  // Real keyboard support.
   useEffect(() => {
     const map: Record<string, string> = { '*': '×', '/': '÷', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C' };
     const onKey = (e: KeyboardEvent) => {
@@ -110,7 +110,7 @@ export function Calculator() {
   return (
     <div className="calc">
       <div className="calc-hist">
-        {hist.length === 0 && <span className="calc-hint">Lịch sử tính sẽ hiện ở đây</span>}
+        {hist.length === 0 && <span className="calc-hint">Calculation history appears here</span>}
         {hist.map((h, i) => (
           <div key={i}>{h}</div>
         ))}

@@ -29,7 +29,7 @@ export function FileExplorer({ folderId }: { folderId: string }) {
 
   useEffect(() => {
     setAddress(pathOf(tree, cwdId));
-    // Chỉ đồng bộ thanh địa chỉ khi đổi thư mục, không ghi đè lúc người dùng đang gõ.
+    // Sync the address bar only when the folder changes, not while the user is typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cwdId]);
 
@@ -58,7 +58,7 @@ export function FileExplorer({ folderId }: { folderId: string }) {
     const id = resolvePath(tree, cwdId, address);
     if (!id) {
       sfx.error();
-      setError(`SomeOS không thể tìm thấy '${address}'. Kiểm tra lại tên đường dẫn.`);
+      setError(`SomeOS cannot find '${address}'. Check the path name.`);
       return;
     }
     const node = tree[id];
@@ -69,14 +69,14 @@ export function FileExplorer({ folderId }: { folderId: string }) {
 
   const doNewFile = () => {
     const id = uid();
-    const name = uniqueName(tree, cwdId, 'Tài liệu mới', '.txt');
+    const name = uniqueName(tree, cwdId, 'New document', '.txt');
     dispatch({ type: 'create', node: { id, name, type: 'file', parentId: cwdId, content: '' } });
     setSelected(id);
     sfx.notify();
   };
 
-  // Tạo tệp trong thư mục hệ thống cũng cần quyền tương ứng (UAC chỉ cấp cho thao tác này).
-  const newFile = () => authorize(requiredRoleFor(tree, cwdId), 'tạo tệp trong', pathOf(tree, cwdId), doNewFile);
+  // Creating files in system folders also needs the matching privilege (UAC grants it for this action only).
+  const newFile = () => authorize(requiredRoleFor(tree, cwdId), 'create file in', pathOf(tree, cwdId), doNewFile);
 
   const trashSelected = () => {
     const n = selected ? tree[selected] : undefined;
@@ -104,27 +104,27 @@ export function FileExplorer({ folderId }: { folderId: string }) {
   return (
     <div className="explorer" tabIndex={0} onKeyDown={onKey}>
       <div className="ex-ribbon">
-        <button className="btn ghost" onClick={back} disabled={!history.length} title="Quay lại">
+        <button className="btn ghost" onClick={back} disabled={!history.length} title="Back">
           <Icon name="back" />
         </button>
-        <button className="btn ghost" onClick={up} disabled={!tree[cwdId]?.parentId} title="Lên một cấp">
+        <button className="btn ghost" onClick={up} disabled={!tree[cwdId]?.parentId} title="Up one level">
           <Icon name="up" />
         </button>
         <span className="sep" />
         <button className="btn ghost" onClick={newFile}>
-          <Icon name="plus" /> Tệp mới
+          <Icon name="plus" /> New file
         </button>
         <button className="btn ghost" onClick={openSelected} disabled={!selected}>
-          <Icon name="eye" /> Mở
+          <Icon name="eye" /> Open
         </button>
-        <button className="btn ghost" onClick={() => selected && tree[selected] && rename(tree[selected])} disabled={!selected} title="Đổi tên (F2)">
-          <Icon name="file" /> Đổi tên
+        <button className="btn ghost" onClick={() => selected && tree[selected] && rename(tree[selected])} disabled={!selected} title="Rename (F2)">
+          <Icon name="file" /> Rename
         </button>
-        <button className="btn ghost" onClick={trashSelected} disabled={!selected} title="Xóa (Delete)">
-          <Icon name="bin" /> Xóa
+        <button className="btn ghost" onClick={trashSelected} disabled={!selected} title="Delete (Delete key)">
+          <Icon name="bin" /> Delete
         </button>
         <button className="btn ghost" onClick={() => launch('recycle')}>
-          <Icon name="undo" /> Thùng rác
+          <Icon name="undo" /> Recycle Bin
         </button>
       </div>
 
@@ -157,7 +157,7 @@ export function FileExplorer({ folderId }: { folderId: string }) {
             if (e.target === e.currentTarget) setSelected(null);
           }}
         >
-          {items.length === 0 && <div className="ex-empty">Thư mục này trống.</div>}
+          {items.length === 0 && <div className="ex-empty">This folder is empty.</div>}
           <div className="ex-grid">
             {items.map((n) => (
               <button
@@ -175,7 +175,7 @@ export function FileExplorer({ folderId }: { folderId: string }) {
       </div>
 
       <div className="ex-status">
-        {items.length} mục{selected ? ' · 1 mục đã chọn' : ''}
+        {items.length} items{selected ? ' · 1 item selected' : ''}
       </div>
     </div>
   );

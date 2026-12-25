@@ -53,7 +53,7 @@ export function WindowFrame({
   const toggleMax = () =>
     update(win.id, win.maximized ? restorePatch(win) : maximizePatch(getArea(), win));
 
-  /* ---------- Kéo di chuyển ---------- */
+  
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     bringFront();
@@ -68,7 +68,7 @@ export function WindowFrame({
     if (!d.moved) {
       if (Math.hypot(e.clientX - d.px, e.clientY - d.py) < 4) return;
       d.moved = true;
-      // Kéo cửa sổ đang phóng to/snap: khôi phục kích thước cũ, giữ tỉ lệ con trỏ.
+      // Dragging a maximized/snapped window: restore its old size, keep the pointer ratio.
       if (win.maximized || win.snapped) {
         const r = win.restore ?? { x: win.x, y: win.y, w: win.w, h: win.h };
         const ratio = (d.px - rect.x) / rect.w;
@@ -94,7 +94,7 @@ export function WindowFrame({
     const ny = Math.min(Math.max(0, d.oy + (e.clientY - d.py)), area.h - 40);
     d.next = { x: nx, y: ny };
 
-    // Gộp cập nhật vị trí theo khung hình để kéo mượt.
+    // Batch position updates per frame for smooth dragging.
     if (!d.raf) {
       d.raf = requestAnimationFrame(() => {
         const cur = drag.current;
@@ -120,7 +120,7 @@ export function WindowFrame({
     else if (d.next) update(win.id, { x: d.next.x, y: d.next.y });
   };
 
-  /* ---------- Đổi kích thước bằng cạnh/góc ---------- */
+  
   const onRzDown = (edge: string) => (e: PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
     bringFront();
@@ -175,13 +175,13 @@ export function WindowFrame({
           <span>{win.title}</span>
         </div>
         <div className="win-controls">
-          <button className="win-btn" onClick={minimize} aria-label="Thu nhỏ">
+          <button className="win-btn" onClick={minimize} aria-label="Minimize">
             <Icon name="minimize" size={12} />
           </button>
-          <button className="win-btn" onClick={toggleMax} aria-label={win.maximized ? 'Khôi phục' : 'Phóng to'}>
+          <button className="win-btn" onClick={toggleMax} aria-label={win.maximized ? 'Restore' : 'Maximize'}>
             <Icon name={win.maximized ? 'restore' : 'maximize'} size={12} />
           </button>
-          <button className="win-btn close" onClick={() => close(win.id)} aria-label="Đóng">
+          <button className="win-btn close" onClick={() => close(win.id)} aria-label="Close">
             <Icon name="close" size={12} />
           </button>
         </div>

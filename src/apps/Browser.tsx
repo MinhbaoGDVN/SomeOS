@@ -35,20 +35,20 @@ const DEFAULT_BM: Bookmark[] = [
   { url: 'https://vi.wikipedia.org', title: 'Wikipedia' },
   { url: 'https://developer.mozilla.org', title: 'MDN Web Docs' },
   { url: 'https://example.com', title: 'Example' },
-  { url: 'someos://about', title: 'Giới thiệu SomeOS' },
+  { url: 'someos://about', title: 'About SomeOS' },
 ];
 
 const SHORTCUTS: Bookmark[] = [
   ...DEFAULT_BM,
-  { url: 'someos://bookmarks', title: 'Dấu trang' },
-  { url: 'someos://history', title: 'Lịch sử' },
+  { url: 'someos://bookmarks', title: 'Bookmarks' },
+  { url: 'someos://history', title: 'History' },
 ];
 
 const INTERNAL_TITLES: Record<string, string> = {
-  home: 'Tab mới',
-  about: 'Giới thiệu SomeOS',
-  bookmarks: 'Dấu trang',
-  history: 'Lịch sử',
+  home: 'New tab',
+  about: 'About SomeOS',
+  bookmarks: 'Bookmarks',
+  history: 'History',
 };
 
 function load<T>(key: string, fallback: T): T {
@@ -64,11 +64,11 @@ function store(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Bỏ qua khi localStorage đầy.
+    // Ignored when localStorage is full.
   }
 }
 
-/** Chuyển đầu vào của người dùng thành URL: địa chỉ, someos://, hoặc tìm kiếm. */
+
 export function normalize(input: string): string {
   const s = input.trim();
   if (!s) return 'someos://home';
@@ -90,7 +90,7 @@ export function kindOf(url: string): Kind {
   try {
     host = new URL(url).host;
   } catch {
-    // URL không hợp lệ: để host rỗng.
+    // Invalid URL: host left empty.
   }
   return { kind: 'web', host };
 }
@@ -110,7 +110,7 @@ function titleFor(url: string, tree: VfsTree): string {
     const id = vfsLookup(tree, k.path);
     const n = id ? tree[id] : undefined;
     const m = n?.content?.match(/<title>([^<]*)<\/title>/i);
-    return m?.[1]?.trim() || n?.name || 'Tệp';
+    return m?.[1]?.trim() || n?.name || 'File';
   }
   return k.host || url;
 }
@@ -119,7 +119,7 @@ function newTab(url: string, tree: VfsTree): Tab {
   return { id: uid(), stack: [{ url, title: titleFor(url, tree) }], idx: 0, reload: 0 };
 }
 
-/** Biểu tượng trang: logo SomeOS cho trang nội bộ, favicon cho web, địa cầu nếu không tải được. */
+
 function Fav({ url, size = 14 }: { url: string; size?: number }) {
   const k = kindOf(url);
   const [bad, setBad] = useState(false);
@@ -151,7 +151,7 @@ function HomePage({ onGo }: { onGo: (q: string) => void }) {
           onGo(q);
         }}
       >
-        <input className="br-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm kiếm hoặc nhập địa chỉ" autoFocus />
+        <input className="br-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or enter an address" autoFocus />
       </form>
       <div className="br-quick">
         {SHORTCUTS.map((s) => (
@@ -172,8 +172,8 @@ function AboutPage() {
     <div className="br-internal br-about">
       <Logo size={72} />
       <h2>SomeOS 1.0</h2>
-      <p>SomeWeb là trình duyệt chạy trong SomeOS. Trang web bên ngoài được hiển thị qua khung iframe, nên một số trang có thể không hiển thị được.</p>
-      <p>Dùng nút mở ngoài trên thanh công cụ để xem trang trong tab trình duyệt thật.</p>
+      <p>SomeWeb is a browser running inside SomeOS. Web pages from outside are shown in an iframe, so some pages may not display.</p>
+      <p>Use the open-externally button on the toolbar to view the page in a real browser tab.</p>
     </div>
   );
 }
@@ -181,8 +181,8 @@ function AboutPage() {
 function BookmarkPage({ bookmarks, onOpen, onRemove }: { bookmarks: Bookmark[]; onOpen: (u: string) => void; onRemove: (u: string) => void }) {
   return (
     <div className="br-internal br-list">
-      <h2>Dấu trang</h2>
-      {bookmarks.length === 0 && <div className="br-msg">Chưa có dấu trang nào.</div>}
+      <h2>Bookmarks</h2>
+      {bookmarks.length === 0 && <div className="br-msg">No bookmarks yet.</div>}
       {bookmarks.map((b) => (
         <div key={b.url} className="br-row">
           <button className="br-row-main" onClick={() => onOpen(b.url)}>
@@ -190,7 +190,7 @@ function BookmarkPage({ bookmarks, onOpen, onRemove }: { bookmarks: Bookmark[]; 
             <span className="br-row-title">{b.title}</span>
             <span className="br-row-url">{b.url}</span>
           </button>
-          <button className="br-x" onClick={() => onRemove(b.url)} aria-label="Xóa dấu trang">
+          <button className="br-x" onClick={() => onRemove(b.url)} aria-label="Remove bookmark">
             <Icon name="close" size={11} />
           </button>
         </div>
@@ -203,12 +203,12 @@ function HistoryPage({ history, onOpen, onClear }: { history: HistItem[]; onOpen
   return (
     <div className="br-internal br-list">
       <div className="br-head">
-        <h2>Lịch sử</h2>
+        <h2>History</h2>
         <button className="btn ghost" onClick={onClear} disabled={!history.length}>
-          Xóa lịch sử
+          Clear history
         </button>
       </div>
-      {history.length === 0 && <div className="br-msg">Chưa có lịch sử duyệt web.</div>}
+      {history.length === 0 && <div className="br-msg">No browsing history yet.</div>}
       {history.map((h, i) => (
         <button key={i} className="br-row" onClick={() => onOpen(h.url)}>
           <Fav url={h.url} />
@@ -242,7 +242,7 @@ export function Browser({ startUrl }: { startUrl?: string }) {
 
   useEffect(() => {
     if (!editing) setAddr(entry.url);
-    // Đồng bộ thanh địa chỉ khi đổi tab hoặc đổi trang.
+    // Sync the address bar when switching tabs or pages.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.url, activeId]);
 
@@ -331,12 +331,12 @@ export function Browser({ startUrl }: { startUrl?: string }) {
         case 'history':
           return <HistoryPage history={history} onOpen={(u) => navigate(u)} onClear={() => setHistory([])} />;
         default:
-          return <div className="br-internal"><div className="br-msg">Trang nội bộ không tồn tại: someos://{k.name}</div></div>;
+          return <div className="br-internal"><div className="br-msg">Internal page does not exist: someos://{k.name}</div></div>;
       }
     }
     if (k.kind === 'vfs') {
       if (!vfsNode || vfsNode.type !== 'file') {
-        return <div className="br-internal"><div className="br-msg">Không tìm thấy tệp: {k.path}</div></div>;
+        return <div className="br-internal"><div className="br-msg">File not found: {k.path}</div></div>;
       }
       return <iframe key={tab.reload} title={vfsNode.name} srcDoc={vfsNode.content ?? ''} sandbox="allow-scripts allow-forms" className="br-frame" />;
     }
@@ -366,29 +366,29 @@ export function Browser({ startUrl }: { startUrl?: string }) {
                   ev.stopPropagation();
                   closeTab(t.id);
                 }}
-                aria-label="Đóng tab"
+                aria-label="Close tab"
               >
                 <Icon name="close" size={11} />
               </button>
             </div>
           );
         })}
-        <button className="br-newtab" onClick={() => addTab()} title="Tab mới (Ctrl+T)" aria-label="Tab mới">
+        <button className="br-newtab" onClick={() => addTab()} title="New tab (Ctrl+T)" aria-label="New tab">
           <Icon name="plus" size={14} />
         </button>
       </div>
 
       <div className="br-toolbar">
-        <button className="br-btn" onClick={() => go(-1)} disabled={tab.idx === 0} title="Quay lại">
+        <button className="br-btn" onClick={() => go(-1)} disabled={tab.idx === 0} title="Back">
           <Icon name="back" size={16} />
         </button>
-        <button className="br-btn" onClick={() => go(1)} disabled={tab.idx >= tab.stack.length - 1} title="Tiến tới">
+        <button className="br-btn" onClick={() => go(1)} disabled={tab.idx >= tab.stack.length - 1} title="Forward">
           <Icon name="forward" size={16} />
         </button>
-        <button className="br-btn" onClick={reload} title="Tải lại">
+        <button className="br-btn" onClick={reload} title="Reload">
           <Icon name="restart" size={16} />
         </button>
-        <button className="br-btn" onClick={() => navigate('someos://home')} title="Trang chủ">
+        <button className="br-btn" onClick={() => navigate('someos://home')} title="Home">
           <Icon name="home" size={16} />
         </button>
         <form
@@ -416,18 +416,18 @@ export function Browser({ startUrl }: { startUrl?: string }) {
               }
             }}
             spellCheck={false}
-            aria-label="Thanh địa chỉ"
+            aria-label="Address bar"
           />
         </form>
-        <button className={`br-btn${isBm ? ' on' : ''}`} onClick={toggleBm} title={isBm ? 'Xóa dấu trang' : 'Lưu dấu trang'}>
+        <button className={`br-btn${isBm ? ' on' : ''}`} onClick={toggleBm} title={isBm ? 'Remove bookmark' : 'Add bookmark'}>
           <Icon name="star" size={16} />
         </button>
         {k.kind === 'web' && (
-          <button className="br-btn" onClick={openExternal} title="Mở trong tab trình duyệt thật">
+          <button className="br-btn" onClick={openExternal} title="Open in a real browser tab">
             <Icon name="external" size={16} />
           </button>
         )}
-        <button className={`br-btn${barOn ? ' on' : ''}`} onClick={() => setBarOn((v) => !v)} title="Hiện/ẩn thanh dấu trang">
+        <button className={`br-btn${barOn ? ' on' : ''}`} onClick={() => setBarOn((v) => !v)} title="Show/hide bookmarks bar">
           <Icon name="menu" size={16} />
         </button>
       </div>
@@ -446,9 +446,9 @@ export function Browser({ startUrl }: { startUrl?: string }) {
       {k.kind === 'web' && (
         <div className="br-info">
           <Icon name="info" size={14} />
-          <span>Một số trang không cho phép hiển thị trong khung nhúng. Nếu trang trống hoặc bị chặn, hãy mở trong tab trình duyệt thật.</span>
+          <span>Some pages cannot be shown in an embedded frame. If a page is blank or blocked, open it in a real browser tab.</span>
           <button className="btn ghost" onClick={openExternal}>
-            <Icon name="external" size={13} /> Mở trong tab trình duyệt thật
+            <Icon name="external" size={13} /> Open in a real browser tab
           </button>
         </div>
       )}

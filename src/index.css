@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; cursor: default; }
 
 .wallpaper { background: var(--wallpaper); background-color: #1d6fa3; }
 
-/* ---------- Icon màu ---------- */
+
 .app-tile {
   display: flex; align-items: center; justify-content: center; flex: none; color: #fff; border-radius: 11px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 3px 10px rgba(0,0,0,.28);
@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: default; }
   word-break: break-word; line-height: 1.25; text-align: center;
 }
 
-/* ---------- Cửa sổ ---------- */
+
 .win {
   position: absolute; display: flex; flex-direction: column; min-width: 260px; min-height: 180px;
   background: rgba(22, 22, 30, 0.9); border: 1px solid var(--border); border-radius: 10px; overflow: visible;
@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .win-btn.close:hover { background: #e81123; color: #fff; }
 .win-body { flex: 1; min-height: 0; overflow: hidden; position: relative; background: rgba(18,18,26,.92); border-radius: 0 0 10px 10px; }
 
-/* Vùng kéo đổi kích thước */
+
 .rz { position: absolute; z-index: 3; }
 .rz-n { top: -4px; left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
 .rz-s { bottom: -4px; left: 8px; right: 8px; height: 8px; cursor: ns-resize; }
@@ -89,7 +89,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .rz-nw { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
 .rz-se { bottom: -4px; right: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
 
-/* ---------- Taskbar (kính mờ, tách biệt) ---------- */
+
 .taskbar {
   position: fixed; left: 8px; right: 8px; bottom: 8px; height: 52px;
   display: flex; align-items: center; gap: 8px; padding: 0 8px;
@@ -379,7 +379,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .mu-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: auto; }
 .mu-play { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; }
 
-/* ---------- Icon tệp mới ---------- */
+
 .ico-doc { color: #60a5fa; }
 .ico-sheet { color: #4ade80; }
 .ico-code { color: #38bdf8; }
@@ -466,7 +466,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .xl-status { display: flex; gap: 16px; padding: 4px 10px; font-size: 12px; color: #475569; background: #f1f5f9; border-top: 1px solid #cbd5e1; }
 .xl-status-right { margin-left: auto; }
 
-/* ---------- Thương hiệu SomeOS ---------- */
+
 .lock-hint { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .boot-logo-mark { filter: drop-shadow(0 8px 24px rgba(255,107,26,.35)); }
 .about { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.06); padding: 12px; border-radius: 10px; }
@@ -532,13 +532,13 @@ button { font: inherit; color: inherit; cursor: default; }
 .tm-user-row { display: flex; gap: 8px; }
 .tm-note { color: #9ca3af; font-size: 12px; margin: 0; }
 
-/* ---------- Quyền, khác ---------- */
+
 .login-role { font-size: 12px; color: #d1d5db; }
 .st-info-line { font-size: 12px; color: #d1d5db; }
 .start-user b { color: #fdba74; }
 .start-run { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,.12); }
 
-/* ---------- Settings: điều hướng và Security ---------- */
+
 .st-wrap { height: 100%; display: flex; min-height: 0; }
 .st-nav { width: 150px; flex: none; border-right: 1px solid var(--border); padding: 10px; display: flex; flex-direction: column; gap: 4px; background: rgba(0,0,0,.15); }
 .st-nav-item { border: 0; background: transparent; text-align: left; padding: 8px 10px; border-radius: 8px; color: #d1d5db; }
@@ -553,17 +553,17 @@ button { font: inherit; color: inherit; cursor: default; }
 .login-err { color: #fca5a5; font-size: 12px; }
 .btn:disabled { opacity: .45; }
 
-/* ---------- Task Manager: số thô ---------- */
+
 .tm-row { grid-template-columns: minmax(0,1fr) 150px 170px 300px; }
 .tm-num { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-align: right; }
 .tm-row > span:nth-child(2), .tm-row > span:nth-child(3) { overflow: hidden; }
 .tm-gh b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- BSOD đầy đủ ---------- */
 
-/* ---------- Khung QR trên BSOD ---------- */
 
-/* ---------- Gốc hệ thống (bọc toàn bộ SomeOS) ---------- */
+
+
+
 .sys-root { height: 100%; }
 
 /* ---------- Browser ---------- */
@@ -615,7 +615,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .br-qk-glyph { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.12); }
 .br-qk span:last-child { font-size: 12px; }
 
-/* ---------- Đổi tên, khôi phục ---------- */
+/* ---------- Rename, restore ---------- */
 .rn { width: 420px; }
 .rn-warn { background: rgba(245,158,11,.14); color: #fcd34d; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
 .rec { position: fixed; inset: 0; z-index: 20000; background: linear-gradient(160deg,#0b1020,#1a1440); display: grid; place-items: center; color: #fff; }
@@ -626,11 +626,11 @@ button { font: inherit; color: inherit; cursor: default; }
 .rec-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rec-file { font-size: 12px; color: #9ca3af; }
 
-/* ---------- Hộp từ chối truy cập ---------- */
+
 .den { width: 440px; }
 .den p { color: #fecaca !important; }
 
-/* ---------- Tiến trình cài lại ---------- */
+
 .rec-install { align-items: center; text-align: center; }
 .rec-install h2 { font-size: 20px; }
 .rec-logo { animation: rec-pulse 2.4s ease-in-out infinite; filter: drop-shadow(0 8px 22px rgba(255,107,26,.45)); }
@@ -641,7 +641,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .rec-pct { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rec-note { font-size: 12px; color: #9ca3af !important; }
 
-/* ---------- Màn hình đăng nhập / chuyển tài khoản ---------- */
+
 .si { position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 40px 20px; }
 .si-clock { text-align: center; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
 .si-time { font-size: 72px; font-weight: 200; line-height: 1; }
@@ -665,7 +665,7 @@ button { font: inherit; color: inherit; cursor: default; }
 .sec-set { color: #6ee7b7; }
 .sec-unset { color: #fcd34d; }
 
-/* ---------- BSOD (thiết kế lại) ---------- */
+
 .bsod {
   position: fixed; inset: 0; z-index: 30000; overflow: auto; color: #fff;
   background: linear-gradient(160deg, #0a64b4 0%, #07467f 100%);

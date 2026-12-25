@@ -70,7 +70,7 @@ export function Desktop({ onLock }: { onLock: () => void }) {
     try {
       localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
     } catch {
-      // Bỏ qua khi localStorage đầy.
+      // Ignored when localStorage is full.
     }
   }, [notes]);
 
@@ -97,7 +97,7 @@ export function Desktop({ onLock }: { onLock: () => void }) {
 
   const createFile = (parentId: string) => {
     const id = uid();
-    const name = uniqueName(tree, parentId, 'Tài liệu mới', '.txt');
+    const name = uniqueName(tree, parentId, 'New document', '.txt');
     dispatch({ type: 'create', node: { id, name, type: 'file', parentId, content: '' } });
     sfx.notify();
   };
@@ -118,24 +118,24 @@ export function Desktop({ onLock }: { onLock: () => void }) {
       const node = tree[kind.slice(5)];
       if (!node) return;
       items = [
-        { label: 'Mở', onSelect: () => openNode(node) },
-        { label: 'Đổi tên', onSelect: () => rename(node) },
+        { label: 'Open', onSelect: () => openNode(node) },
+        { label: 'Rename', onSelect: () => rename(node) },
         SEP,
         {
-          label: 'Chuyển vào Thùng rác',
+          label: 'Move to Recycle Bin',
           onSelect: () => trashNode(node),
         },
       ];
     } else if (kind === 'desktop') {
       items = [
-        { label: 'Tài liệu mới (.txt)', onSelect: () => createFile(DESKTOP_ID) },
-        { label: 'Ghi chú dán mới', onSelect: addNote },
-        { label: 'Hiện / ẩn ghi chú', onSelect: toggleNotes },
-        { label: 'Mở File Explorer', onSelect: () => launch('explorer', { data: { folderId: DESKTOP_ID }, title: 'Desktop' }) },
-        { label: 'Cá nhân hóa', onSelect: () => launch('settings') },
+        { label: 'New document (.txt)', onSelect: () => createFile(DESKTOP_ID) },
+        { label: 'New sticky note', onSelect: addNote },
+        { label: 'Show / hide notes', onSelect: toggleNotes },
+        { label: 'Open File Explorer', onSelect: () => launch('explorer', { data: { folderId: DESKTOP_ID }, title: 'Desktop' }) },
+        { label: 'Personalization', onSelect: () => launch('settings') },
         SEP,
-        { label: 'Chạy...  (Win+R)', onSelect: openRun },
-        { label: 'Reset dữ liệu', onSelect: resetAll },
+        { label: 'Run...  (Win+R)', onSelect: openRun },
+        { label: 'Reset data', onSelect: resetAll },
       ];
     } else {
       return;

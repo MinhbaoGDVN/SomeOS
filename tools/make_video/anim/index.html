@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#070b16;
+  font-family:"DejaVu Sans","Segoe UI",system-ui,sans-serif;color:#fff}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;background:#070b16}
+.abs{position:absolute}
+#grid{left:-80px;top:-80px;width:1440px;height:880px;
+  background-image:linear-gradient(rgba(120,150,255,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,255,.075) 1px,transparent 1px);
+  background-size:48px 48px}
+.glow{border-radius:50%;filter:blur(90px)}
+#g1{width:640px;height:640px;left:-170px;top:-220px;background:#3b5bff;opacity:.36}
+#g2{width:600px;height:600px;right:-190px;bottom:-230px;background:#ff6b1a;opacity:.25}
+#vig{left:0;top:0;width:1280px;height:720px;background:radial-gradient(ellipse at center,transparent 50%,rgba(3,5,12,.7) 100%)}
+
+
+.frame{left:0;top:0;width:1280px;height:720px;transform-origin:0 0;border-radius:16px;overflow:hidden;opacity:0;
+  box-shadow:0 34px 90px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.16);background:#0b0d16}
+.frame img{display:block;width:1280px;height:720px}
+#banner{left:0;top:150px;width:1280px;height:420px;border-radius:16px;overflow:hidden;transform-origin:640px 210px;
+  box-shadow:0 34px 90px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.16)}
+#banner img{display:block;width:1280px;height:420px}
+#hl{border:3px solid #ff922b;border-radius:6px;box-shadow:0 0 22px rgba(255,146,43,.75);background:rgba(255,146,43,.12)}
+#urlfake{left:308px;top:96px;width:684px;height:29px;border-radius:8px;background:#15162b;
+  border:1px solid rgba(255,146,43,.7);font-family:"DejaVu Sans Mono",monospace;font-size:15px;line-height:27px;
+  padding-left:12px;color:#fff;white-space:nowrap}
+
+#glitch{left:0;top:0;width:1280px;height:720px;pointer-events:none}
+.bar{position:absolute;left:0;width:1280px;background:rgba(255,146,43,.55);mix-blend-mode:screen;display:none}
+.bar.c{background:rgba(59,91,255,.6)}
+
+.keycap{position:absolute;left:560px;top:596px;width:160px;height:48px;border-radius:10px;background:#1c1f30;
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 0 #0c0e18;display:flex;align-items:center;justify-content:center;
+  font-family:"DejaVu Sans Mono",monospace;font-size:17px;font-weight:600;opacity:0}
+.ripple{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;
+  border:3px solid #ff922b;background:rgba(255,146,43,.25);pointer-events:none;opacity:0}
+#ptr{position:absolute;left:0;top:0;width:24px;height:28px;opacity:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+
+.bub{position:absolute;left:138px;bottom:112px;max-width:560px;padding:14px 20px;border-radius:18px;
+  background:#f8fafc;color:#0f172a;font-size:24px;font-weight:600;line-height:1.3;opacity:0;
+  box-shadow:0 14px 34px rgba(0,0,0,.45);transform-origin:0 100%;white-space:nowrap}
+.bub:after{content:"";position:absolute;left:-10px;bottom:18px;border-width:10px 12px 10px 0;border-style:solid;
+  border-color:transparent #f8fafc transparent transparent}
+.bub.br{left:auto;right:40px;bottom:40px;transform-origin:100% 100%}
+.bub.br:after{display:none}
+.cur{color:#ff6b1a;font-weight:700}
+#guide{position:absolute;left:40px;top:608px;width:72px;height:72px}
+
+#s7{opacity:0}
+#bigLogo{left:560px;top:120px;width:160px;height:160px}
+#title{left:0;top:280px;width:1280px;text-align:center;font-size:84px;font-weight:700;letter-spacing:-1px;opacity:0}
+#tag{left:0;top:392px;width:1280px;text-align:center;font-size:24px;color:#cbd5e1;opacity:0}
+#chips{left:0;top:440px;width:1280px;display:flex;justify-content:center;gap:14px}
+.chip{padding:8px 16px;border-radius:999px;font-size:17px;font-weight:600;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);color:#e2e8f0;opacity:0}
+#url{left:0;top:508px;width:1280px;text-align:center;font-family:"DejaVu Sans Mono",monospace;font-size:20px;color:#ff922b;opacity:0}
+#btn{left:500px;top:548px;width:280px;height:56px;border-radius:12px;background:#15192c;border:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:600;opacity:0;
+  box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#star{width:26px;height:26px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff6b1a"/><stop offset="1" stop-color="#ff922b"/></linearGradient></defs>
+</svg>
+
+<div id="stage">
+  <div id="grid" class="abs"></div>
+  <div id="g1" class="abs glow"></div>
+  <div id="g2" class="abs glow"></div>
+
+  <div id="banner" class="abs"><img src="../../../assets/banner.png" alt=""></div>
+
+  <div id="empty" class="abs frame"><img src="../work/cap/s01_empty.png" alt=""></div>
+  <div id="pc" class="abs frame"><img src="../work/cap/s02_thispc.png" alt=""></div>
+  <div id="some" class="abs frame"><img src="../work/cap/s03_someos.png" alt=""></div>
+  <div id="sys" class="abs frame"><img src="../work/cap/s04_sys32.png" alt=""></div>
+  <div id="denied" class="abs frame"><img src="../work/cap/s05_denied.png" alt=""></div>
+  <div id="bsod" class="abs frame"><img src="../work/cap/s06_bsod.png" alt=""><div id="hl" class="abs"></div></div>
+  <div id="vsf" class="abs frame"><img id="vsimg" src="" alt=""></div>
+  <div id="web" class="abs frame"><img src="../../../assets/someweb.png" alt="">
+    <div id="urlfake" class="abs"><span id="urlText"></span><span id="urlCur">|</span></div></div>
+
+  <div id="glitch" class="abs"></div>
+
+  <div id="s7" class="abs" style="left:0;top:0;width:1280px;height:720px">
+    <div id="bigLogo" class="abs"><svg class="logo" width="160" height="160" viewBox="0 0 48 48"></svg></div>
+    <div id="title" class="abs">SomeOS</div>
+    <div id="tag" class="abs">A lightweight OS simulator that runs in your browser</div>
+    <div id="chips" class="abs"><div class="chip">React</div><div class="chip">TypeScript</div><div class="chip">.NET 8</div><div class="chip">MIT</div></div>
+    <div id="url" class="abs">github.com/MinhbaoGDVN/SomeOS</div>
+    <div id="btn" class="abs">
+      <svg id="star" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#64748b"/></svg>
+      <span>Star on GitHub</span>
+    </div>
+  </div>
+
+  <div id="keycap" class="keycap"></div>
+  <div id="ripples"></div>
+  <svg id="ptr" viewBox="0 0 24 28">
+    <path d="M1 1 L1 22 L6.5 17 L10 25 L13.5 23.5 L10 15.5 L17.5 15.5 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+
+  <div id="b0" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b1" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b2" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b3" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b4" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b5" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b6" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <div id="b7" class="bub"><span class="txt"></span><span class="cur"></span></div>
+  <svg id="guide" class="logo" viewBox="0 0 48 48"></svg>
+
+  <div id="vig" class="abs"></div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+// ---------- Helpers ----------
+const G = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, d) => clamp((t - a) / d);
+const eio = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const CHAR = 0.045;
+const S = 0.859, FX = 90, FY = 50.6;          // frame centered, scale 0.859
+const fr = q => [FX + S * q.x, FY + S * q.y]; // page coordinates -> screen coordinates (frame)
+const L = window.LAYOUT;
+
+// ---------- Script ----------
+// Frame: [start, end] (seconds)
+const FR = { empty: [2.4, 5.2], pc: [5.2, 6.8], some: [6.8, 8.1], sys: [8.1, 9.0], denied: [9.0, 12.4],
+             bsod: [12.4, 15.8], vs: [15.8, 21.0], web: [21.0, 24.4] };
+const BUB = [
+  { a: 0.3,  b: 2.5,  text: "Yo! Meet SomeOS.",                 pos: "bl" },
+  { a: 2.7,  b: 5.0,  text: "Clean desktop. No windows.",       pos: "bl" },
+  { a: 5.3,  b: 8.9,  text: "Open This PC, then SomeOS.",       pos: "bl" },
+  { a: 9.0,  b: 12.2, text: "Delete System32? Access denied.",  pos: "bl" },
+  { a: 12.6, b: 15.6, text: "BOOM. Real BSOD & 10s Recovery.",  pos: "br" },
+  { a: 16.0, b: 20.8, text: "The VS Code, why not?",            pos: "bl" },
+  { a: 21.2, b: 24.2, text: "Oh, and a built-in browser too.",  pos: "br" },
+  { a: 24.8, b: 29.8, text: "Try the .exe. Star on GitHub!",    pos: "br" },
+];
+// SomeOS icon moves between 4 corners per scene
+const CORNERS = [[0, "BL"], [2.4, "TR"], [5.0, "TL"], [9.0, "BR"], [12.4, "TL"], [15.8, "TR"], [21.0, "BL"], [24.4, "TL"]];
+const CPOS = { BL: [40, 608], TL: [40, 40], TR: [1168, 40], BR: [1168, 608] };
+const VS_S = 15.8, VS_E = 21.0, VS_N = 156;
+const STAR_T = 27.4;
+
+// Screen points for the pointer and ripple (from coordinates measured in the app)
+const DESK = fr(L.desk_thispc), PCF = fr(L.pcSomeOS), SYSI = fr(L.someSys32);
+const PTR = [
+  [[3.9, 640, 600], [4.2, ...DESK], [4.85, ...DESK]],
+  [[5.7, ...DESK], [6.2, ...PCF], [6.75, ...PCF]],
+  [[7.2, ...PCF], [7.7, ...SYSI], [8.45, ...SYSI]],
+  [[26.6, 640, 700], [27.1, 640, 576], [27.6, 640, 576]],
+];
+const CLICKS = [{ t: 4.5, p: DESK }, { t: 4.62, p: DESK }, { t: 6.45, p: PCF }, { t: 8.0, p: SYSI }, { t: 27.3, p: [640, 576] }];
+const KEYS = [{ t: 8.8, key: "Delete" }];
+
+// ---------- Audio events (same timing source as the frames) ----------
+function events() {
+  const ticks = [];
+  BUB.forEach(b => { for (let i = 0; i < b.text.length; i++) if (b.text[i] !== " ") ticks.push(+(b.a + 0.12 + i * CHAR).toFixed(3)); });
+  (L.typeTimes || []).forEach(t => ticks.push(t));
+  return {
+    pops: BUB.map(b => b.a),
+    ticks,
+    clicks: CLICKS.map(c => c.t).concat(KEYS.map(k => k.t)),
+    glitch: [12.4],
+    chime: [STAR_T],
+  };
+}
+
+// ---------- Build the DOM once ----------
+document.querySelectorAll(".logo").forEach(svg => {
+  svg.innerHTML = `<rect x="5" y="5" width="38" height="38" rx="11" fill="url(#og)"/>
+    <rect x="5.75" y="5.75" width="36.5" height="36.5" rx="10.25" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+    <rect x="15" y="12" width="4.5" height="13" rx="2.25" fill="#fff"/>
+    <rect x="28.5" y="12" width="4.5" height="13" rx="2.25" fill="#fff"/>
+    <circle cx="24" cy="33.5" r="3.6" fill="none" stroke="#fff" stroke-width="2.6"/>`;
+});
+const ripples = CLICKS.map(c => {
+  const d = document.createElement("div");
+  d.className = "ripple"; d.style.left = c.p[0] + "px"; d.style.top = c.p[1] + "px";
+  G("ripples").appendChild(d); return d;
+});
+const bars = [];
+for (let i = 0; i < 7; i++) { const d = document.createElement("div"); d.className = "bar" + (i % 2 ? " c" : ""); G("glitch").appendChild(d); bars.push(d); }
+BUB.forEach((b, i) => G("b" + i).classList.toggle("br", b.pos === "br"));
+const frameEls = { empty: G("empty"), pc: G("pc"), some: G("some"), sys: G("sys"), denied: G("denied"), bsod: G("bsod"), vs: G("vsf"), web: G("web") };
+
+// ---------- Helpers ----------
+function frameState(name, t) {
+  const [a, b] = FR[name];
+  if (t < a || t >= b) return { on: false, dx: 0 };
+  let dx = 0;
+  if (t < a + 0.3) dx = (1 - eio(p(t, a, 0.3))) * 1280;
+  if (t > b - 0.3) dx = -eio(p(t, b - 0.3, 0.3)) * 1280;
+  return { on: true, dx };
+}
+function pointerAt(t) {
+  for (const g of PTR) {
+    if (t < g[0][0] || t > g[g.length - 1][0] + 0.3) continue;
+    for (let i = 0; i < g.length - 1; i++) {
+      const [t0, x0, y0] = g[i], [t1, x1, y1] = g[i + 1];
+      if (t >= t0 && t <= t1) { const k = eio(p(t, t0, t1 - t0)); return { x: lerp(x0, x1, k), y: lerp(y0, y1, k), on: true }; }
+    }
+    const last = g[g.length - 1];
+    return { x: last[1], y: last[2], on: true };
+  }
+  return { on: false };
+}
+function iconPos(t) {
+  let k = 0;
+  for (let i = 0; i < CORNERS.length; i++) if (CORNERS[i][0] <= t) k = i;
+  const cur = CPOS[CORNERS[k][1]];
+  const prev = CPOS[CORNERS[Math.max(0, k - 1)][1]];
+  const kk = k === 0 ? 1 : eio(p(t, CORNERS[k][0], 0.5));
+  return [lerp(prev[0], cur[0], kk), lerp(prev[1], cur[1], kk)];
+}
+let vsIdx = -1;
+function vsUpdate(t) {
+  if (t < VS_S || t >= VS_E) return Promise.resolve();
+  const idx = clamp(Math.floor((t - VS_S) * 30 + 1e-6), 0, VS_N - 1);
+  if (idx === vsIdx) return Promise.resolve();
+  vsIdx = idx;
+  const img = G("vsimg");
+  img.src = `../work/vs/vs_${String(idx).padStart(4, "0")}.png`;
+  return img.decode().catch(() => {});
+}
+
+// ---------- Main function: build the frame at time t (returns a Promise when waiting for images) ----------
+function setT(t) {
+  G("grid").style.transform = `translate(${-((t * 18) % 48)}px,${-((t * 10) % 48)}px)`;
+  G("g1").style.transform = `translate(${Math.sin(t * 0.4) * 30}px,${Math.cos(t * 0.3) * 20}px)`;
+  G("g2").style.transform = `translate(${Math.cos(t * 0.35) * -30}px,${Math.sin(t * 0.25) * 25}px)`;
+
+  // Opening banner
+  const bOp = clamp(p(t, 0, 0.25)) * (t < 2.4 ? 1 : 1 - clamp(p(t, 2.4, 0.4)));
+  G("banner").style.opacity = t < 2.8 ? bOp : 0;
+  G("banner").style.transform = `scale(${0.82 + 0.18 * easeBack(p(t, 0, 0.6))})`;
+
+  // Real screenshot frames (slide in/out)
+  const glitchOn = t >= 12.4 && t < 12.62;
+  const jit = glitchOn ? (rnd(Math.floor(t * 30)) - 0.5) * 26 : 0;
+  for (const name of Object.keys(frameEls)) {
+    const st = frameState(name, t);
+    const el = frameEls[name];
+    el.style.opacity = st.on ? 1 : 0;
+    const extra = name === "bsod" ? jit : 0;
+    el.style.transform = `translate(${FX + st.dx + extra}px,${FY}px) scale(${S})`;
+    el.style.filter = name === "bsod" && glitchOn ? "hue-rotate(40deg) saturate(1.6)" : "none";
+  }
+  // Highlight frame on the BSOD (page coords = frame coords)
+  const hl = G("hl"), c = L.bsodCode;
+  if (c) {
+    hl.style.left = (c.x - 6) + "px"; hl.style.top = (c.y - 6) + "px";
+    hl.style.width = (c.width + 12) + "px"; hl.style.height = (c.height + 12) + "px";
+  }
+  hl.style.opacity = t >= 12.9 && t < 15.6 ? 0.55 + 0.45 * Math.sin((t - 12.9) * Math.PI * 3) : 0;
+  bars.forEach((b, i) => {
+    b.style.display = glitchOn ? "block" : "none";
+    b.style.top = (rnd(i * 7 + Math.floor(t * 30)) * 700) + "px";
+    b.style.height = (4 + rnd(i * 3 + Math.floor(t * 30)) * 36) + "px";
+    b.style.transform = `translateX(${(rnd(i + Math.floor(t * 30) * 5) - 0.5) * 90}px)`;
+  });
+
+  // Fake URL bar on SomeWeb (scene 6): types someos://about
+  const url = "someos://about";
+  const typed = t >= 22.6 ? url.slice(0, clamp(Math.floor((t - 22.6) / 0.07) + 1, 0, url.length)) : "";
+  G("urlText").textContent = typed;
+  G("urlfake").style.opacity = t >= 22.4 && t < 24.4 ? 1 : 0;
+  G("urlCur").style.opacity = Math.floor(t * 2) % 2 === 0 ? 1 : 0;
+
+  // Ending scene
+  const s7 = clamp(p(t, 24.4, 0.4));
+  G("s7").style.opacity = t >= 24.4 ? s7 : 0;
+  G("bigLogo").style.transform = `translateY(${(1 - eio(p(t, 24.4, 0.6))) * -24}px) scale(${0.9 + 0.1 * eio(p(t, 24.4, 0.6))})`;
+  G("title").style.opacity = clamp(p(t, 24.5, 0.5));
+  G("tag").style.opacity = clamp(p(t, 24.7, 0.4));
+  const chips = G("chips").children;
+  for (let i = 0; i < chips.length; i++) {
+    const k = clamp(p(t, 25.0 + i * 0.18, 0.35));
+    chips[i].style.opacity = k;
+    chips[i].style.transform = `translateY(${(1 - eio(k)) * 14}px)`;
+  }
+  G("url").style.opacity = clamp(p(t, 25.4, 0.4));
+  G("btn").style.opacity = clamp(p(t, 25.6, 0.4));
+  const sk = clamp(p(t, STAR_T, 0.25));
+  const col = [lerp(100, 250, sk), lerp(116, 204, sk), lerp(139, 21, sk)].map(Math.round);
+  G("star").querySelector("polygon").setAttribute("fill", `rgb(${col[0]},${col[1]},${col[2]})`);
+  G("star").style.transform = `scale(${1 + 0.32 * Math.sin(Math.PI * clamp(p(t, STAR_T, 0.35)))})`;
+
+  // Chat bubble (typed character by character + blinking cursor)
+  BUB.forEach((b, i) => {
+    const el = G("b" + i);
+    const vis = t >= b.a - 0.05 && t <= b.b;
+    const fade = 1 - clamp(p(t, b.b - 0.2, 0.2));
+    el.style.opacity = vis ? clamp(p(t, b.a, 0.12)) * fade : 0;
+    el.style.transform = `scale(${0.85 + 0.15 * easeBack(p(t, b.a, 0.22))})`;
+    const k = Math.floor(clamp((t - b.a - 0.12) / CHAR, 0, b.text.length));
+    el.querySelector(".txt").textContent = b.text.slice(0, k);
+    el.querySelector(".cur").textContent = Math.floor(t * 2) % 2 === 0 ? "|" : " ";
+  });
+
+  // SomeOS icon changes corner
+  const [ix, iy] = iconPos(t);
+  G("guide").style.left = ix + "px";
+  G("guide").style.top = (iy + Math.sin(t * 2.4) * 3) + "px";
+
+  // Ripple, keys, pointer
+  CLICKS.forEach((c, i) => {
+    const age = t - c.t;
+    const on = age >= 0 && age < 0.5;
+    ripples[i].style.opacity = on ? 1 - age / 0.5 : 0;
+    ripples[i].style.transform = `scale(${on ? 0.3 + (age / 0.5) * 2.2 : 0.3})`;
+  });
+  const key = KEYS.find(k => t >= k.t && t < k.t + 0.8);
+  const kc = G("keycap");
+  if (key) {
+    kc.textContent = key.key;
+    kc.style.opacity = clamp(p(t, key.t, 0.08)) * (1 - clamp(p(t, key.t + 0.55, 0.25)));
+  } else kc.style.opacity = 0;
+  const ptr = pointerAt(t);
+  G("ptr").style.opacity = ptr.on ? 1 : 0;
+  if (ptr.on) G("ptr").style.transform = `translate(${ptr.x}px,${ptr.y}px)`;
+
+  // VS Code frame: swap the recorded image (wait for decode)
+  return vsUpdate(t);
+}
+
+window.setT = setT;
+window.events = events;
+window.ready = true;
+</script>
+</body>
+</html>

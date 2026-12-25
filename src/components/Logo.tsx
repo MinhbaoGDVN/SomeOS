@@ -1,4 +1,4 @@
-/** Logo SomeOS: ổ điện cam hai chấu cùng chân nối đất, vẽ bằng SVG. */
+
 export function Logo({ size = 24, className }: { size?: number; className?: string }) {
   return (
     <svg

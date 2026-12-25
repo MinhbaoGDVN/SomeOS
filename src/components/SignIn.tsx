@@ -5,10 +5,7 @@ import { useClock, fmtTime } from './useClock';
 import { Logo } from './Logo';
 import { Icon } from './Icon';
 
-/**
- * Màn hình khóa / đăng nhập kiểu SomeOS: chọn tài khoản rồi nhập mật khẩu
- * (nếu có) hoặc bấm Đăng nhập (nếu chưa đặt mật khẩu).
- */
+
 export function SignIn({ onDone }: { onDone: () => void }) {
   const { signIn, hasPassword } = useSession();
   const now = useClock();
@@ -54,7 +51,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
 
         {sel === null ? (
           <>
-            <div className="si-title">Chọn tài khoản để đăng nhập</div>
+            <div className="si-title">Choose an account to sign in</div>
             <div className="si-list">
               {ACCOUNTS.map((r) => (
                 <button key={r} className="si-acct" onClick={() => pick(r)}>
@@ -63,7 +60,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
                   </span>
                   <span className="si-acct-text">
                     <span className="si-name">{ACCOUNT_NAME[r]}</span>
-                    <span className="si-state">{hasPassword(r) ? 'Đã đặt mật khẩu' : 'Chưa đặt mật khẩu'}</span>
+                    <span className="si-state">{hasPassword(r) ? 'Password set' : 'No password set'}</span>
                   </span>
                 </button>
               ))}
@@ -84,7 +81,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
                     className="input"
                     type={show ? 'text' : 'password'}
                     autoFocus
-                    placeholder="Mật khẩu"
+                    placeholder="Password"
                     value={pwd}
                     onChange={(e) => {
                       setPwd(e.target.value);
@@ -94,26 +91,26 @@ export function SignIn({ onDone }: { onDone: () => void }) {
                       if (e.key === 'Enter') submit(sel);
                     }}
                   />
-                  <button className="btn ghost" onClick={() => setShow((s) => !s)} aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
-                    {show ? 'Ẩn' : 'Hiện'}
+                  <button className="btn ghost" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'}>
+                    {show ? 'Hide' : 'Show'}
                   </button>
                 </div>
                 {err && <div className="login-err">{err}</div>}
                 <button className="btn primary si-go" onClick={() => submit(sel)}>
-                  <Icon name="user" size={14} /> Đăng nhập
+                  <Icon name="user" size={14} /> Sign in
                 </button>
               </>
             ) : (
               <>
-                <p className="si-note">Tài khoản này chưa có mật khẩu.</p>
+                <p className="si-note">This account has no password.</p>
                 <button className="btn primary si-go" autoFocus onClick={() => submit(sel)}>
-                  Đăng nhập
+                  Sign in
                 </button>
               </>
             )}
 
             <button className="si-back" onClick={back}>
-              Chọn tài khoản khác
+              Choose another account
             </button>
           </>
         )}

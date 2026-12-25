@@ -82,12 +82,7 @@ export function vfsReducer(tree: VfsTree, a: VfsAction): VfsTree {
 
 type Violation = { kind: 'denied'; message: string } | { kind: 'core'; info: CorruptInfo };
 
-/**
- * Lớp kiểm tra DUY NHẤT cho mọi thay đổi VFS, áp dụng cho mọi đường (Explorer, Delete,
- * context menu, Thùng rác, PowerShell, editor...). Thứ tự:
- * 1) Quyền: tài khoản hiện tại phải đủ quyền cho cả cây con bị ảnh hưởng.
- * 2) Tệp cốt lõi: nếu đủ quyền mà vẫn phá hủy tệp cốt lõi thì BSOD.
- */
+
 function policyViolation(tree: VfsTree, a: VfsAction, role: Role): Violation | null {
   if (a.type === 'reset') return null;
 
@@ -96,32 +91,32 @@ function policyViolation(tree: VfsTree, a: VfsAction, role: Role): Violation | n
   let name: string;
   switch (a.type) {
     case 'trash':
-      verb = 'xóa';
+      verb = 'delete';
       name = tree[a.id]?.name ?? a.id;
       need = requiredForSubtree(tree, a.id);
       break;
     case 'purge':
-      verb = 'xóa vĩnh viễn';
+      verb = 'permanently delete';
       name = tree[a.id]?.name ?? a.id;
       need = requiredForSubtree(tree, a.id);
       break;
     case 'restore':
-      verb = 'khôi phục';
+      verb = 'restore';
       name = tree[a.id]?.name ?? a.id;
       need = requiredForSubtree(tree, a.id);
       break;
     case 'update':
-      verb = 'ghi đè';
+      verb = 'overwrite';
       name = tree[a.id]?.name ?? a.id;
       need = requiredRoleFor(tree, a.id);
       break;
     case 'rename':
-      verb = 'đổi tên';
+      verb = 'rename';
       name = tree[a.id]?.name ?? a.id;
       need = requiredRoleFor(tree, a.id);
       break;
     case 'create':
-      verb = 'tạo';
+      verb = 'create';
       name = a.node.name;
       need = a.node.parentId ? requiredRoleFor(tree, a.node.parentId) : 'user';
       break;
@@ -136,7 +131,7 @@ function policyViolation(tree: VfsTree, a: VfsAction, role: Role): Violation | n
     if (bad) {
       return {
         kind: 'core',
-        info: { code: 'CRITICAL_PROCESS_DIED', detail: `${a.type === 'trash' ? 'Xóa' : 'Xóa vĩnh viễn'}: ${bad.name}` },
+        info: { code: 'CRITICAL_PROCESS_DIED', detail: `${a.type === 'trash' ? 'Delete' : 'Permanently delete'}: ${bad.name}` },
       };
     }
   }
@@ -145,7 +140,7 @@ function policyViolation(tree: VfsTree, a: VfsAction, role: Role): Violation | n
     if (n?.core) {
       return {
         kind: 'core',
-        info: { code: 'SYSTEM_CORRUPTION', detail: `${a.type === 'update' ? 'Ghi đè' : 'Đổi tên'}: ${n.name}` },
+        info: { code: 'SYSTEM_CORRUPTION', detail: `${a.type === 'update' ? 'Overwrite' : 'Rename'}: ${n.name}` },
       };
     }
   }
@@ -161,7 +156,7 @@ function loadTree(): VfsTree {
       const parsed = JSON.parse(raw) as VfsTree;
       if (parsed && typeof parsed === 'object' && parsed.root) {
         for (const [id, n] of Object.entries(base)) if (!(id in parsed)) parsed[id] = n;
-        // Migration: đồng bộ tên các nút hệ thống (ví dụ "Windows" cũ -> "SomeOS").
+        // Migration: sync system node names (e.g. old \"Windows\" -> \"SomeOS\").
         for (const [id, n] of Object.entries(base)) {
           const cur = parsed[id];
           if (cur && requiredRoleFor(base, id) !== 'user') cur.name = n.name;
@@ -170,7 +165,7 @@ function loadTree(): VfsTree {
       }
     }
   } catch {
-    // Dữ liệu lưu bị hỏng: dùng cây mặc định.
+    // Saved data is corrupt: using the default tree.
   }
   tree = takeRestore(tree, base);
   const reason = verifyTree(tree, base);
@@ -216,7 +211,7 @@ export function VfsProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tree));
     } catch {
-      // Hết dung lượng localStorage: bỏ qua, dữ liệu vẫn sống trong phiên.
+      // localStorage is full: ignored, data stays alive in this session.
     }
   }, [tree]);
 
@@ -226,6 +221,6 @@ export function VfsProvider({ children }: { children: ReactNode }) {
 
 export function useVfs(): VfsValue {
   const v = useContext(VfsCtx);
-  if (!v) throw new Error('useVfs phải được dùng bên trong VfsProvider');
+  if (!v) throw new Error('useVfs must be used inside VfsProvider');
   return v;
 }
