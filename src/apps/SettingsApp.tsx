@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useShell } from '../shell/ShellContext';
+import { readSnapshot } from '../system/snapshot';
 import { ACCENTS, WALLPAPERS, useSettings } from '../settings/SettingsContext';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
@@ -26,7 +27,7 @@ export function SettingsApp() {
 }
 
 function Personal() {
-  const { settings, setWallpaper, setAccent, setSound } = useSettings();
+  const { settings, setWallpaper, setAccent, setSound, setCustomAccent } = useSettings();
   const { resetAll } = useShell();
   const wp = WALLPAPERS.find((w) => w.id === settings.wallpaper) ?? WALLPAPERS[0];
 
@@ -53,6 +54,10 @@ function Personal() {
 
       <section className="st-section">
         <h3>Accent color</h3>
+        <label className="st-custom">
+          <span>Custom color</span>
+          <input type="color" value={settings.customAccent} onChange={(e) => setCustomAccent(e.target.value)} aria-label="Custom accent color" />
+        </label>
         <div className="st-row">
           {ACCENTS.map((a) => (
             <button
@@ -101,6 +106,7 @@ function Personal() {
 
       <section className="st-section">
         <h3>Data</h3>
+        <SnapshotPanel />
         <button className="btn danger" onClick={resetAll}>
           <Icon name="reset" size={14} /> Reset all data
         </button>
@@ -194,5 +200,19 @@ function Security() {
       )}
       {msg && <div className={msg.ok ? 'sec-ok' : 'sec-err'}>{msg.text}</div>}
     </section>
+  );
+}
+
+function SnapshotPanel() {
+  const { takeSnapshot, quickReset } = useShell();
+  const [snap, setSnap] = useState(() => readSnapshot());
+  return (
+    <div className="snap">
+      <div className="snap-info">{snap ? `Last snapshot: ${new Date(snap.at).toLocaleString()}` : 'No snapshot saved yet.'}</div>
+      <div className="st-row">
+        <button className="btn" onClick={() => { takeSnapshot(); setSnap(readSnapshot()); }}>Save snapshot</button>
+        <button className="btn" onClick={quickReset} disabled={!snap}>Quick reset to snapshot</button>
+      </div>
+    </div>
   );
 }

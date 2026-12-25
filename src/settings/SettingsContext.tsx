@@ -40,11 +40,12 @@ export const ACCENTS = [
 export interface Settings {
   wallpaper: string;
   accent: string;
+  customAccent: string;
   sound: boolean;
 }
 
 const STORAGE_KEY = 'fakeos.settings.v1';
-const DEFAULTS: Settings = { wallpaper: 'aurora', accent: 'azure', sound: true };
+const DEFAULTS: Settings = { wallpaper: 'aurora', accent: 'azure', customAccent: '#3aa0ff', sound: true };
 
 function load(): Settings {
   try {
@@ -60,6 +61,7 @@ interface SettingsValue {
   settings: Settings;
   setWallpaper: (id: string) => void;
   setAccent: (id: string) => void;
+  setCustomAccent: (color: string) => void;
   setSound: (on: boolean) => void;
   reset: () => void;
 }
@@ -71,7 +73,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const wp = WALLPAPERS.find((w) => w.id === settings.wallpaper) ?? WALLPAPERS[0];
-    const ac = ACCENTS.find((a) => a.id === settings.accent) ?? ACCENTS[0];
+    const ac = settings.accent === 'custom' ? { color: settings.customAccent } : (ACCENTS.find((a) => a.id === settings.accent) ?? ACCENTS[0]);
     const root = document.documentElement.style;
     root.setProperty('--wallpaper', wp.css);
     root.setProperty('--accent', ac.color);
@@ -88,6 +90,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       settings,
       setWallpaper: (id) => setSettings((s) => ({ ...s, wallpaper: id })),
       setAccent: (id) => setSettings((s) => ({ ...s, accent: id })),
+      setCustomAccent: (color) => setSettings((s) => ({ ...s, accent: 'custom', customAccent: color })),
       setSound: (on) => setSettings((s) => ({ ...s, sound: on })),
       reset: () => setSettings(DEFAULTS),
     }),

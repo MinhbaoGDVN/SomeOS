@@ -15,6 +15,8 @@ import { Bsod } from '../components/Bsod';
 import { RunDialog } from '../components/RunDialog';
 import { RenameDialog } from '../components/RenameDialog';
 import { AccessDenied } from '../components/AccessDenied';
+import { CommandPalette } from '../components/CommandPalette';
+import { readSnapshot, writeSnapshot } from '../system/snapshot';
 
 interface OpenOpts {
   data?: Record<string, string>;
@@ -36,6 +38,9 @@ interface ShellValue {
   trashNode: (node: VfsNode) => void;
   rename: (node: VfsNode) => void;
   saveNode: (id: string, content: string, done?: () => void) => void;
+  takeSnapshot: () => void;
+  quickReset: () => void;
+  openPalette: () => void;
 }
 
 const ShellCtx = createContext<ShellValue | null>(null);
@@ -60,6 +65,7 @@ export function ShellProvider({
   const [runOpen, setRunOpen] = useState(false);
   const [renaming, setRenaming] = useState<VfsNode | null>(null);
   const [denied, setDenied] = useState<string | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const createFile = (parentId: string, base: string, ext: string): { id: string; name: string } => {
     const id = uid();
@@ -139,6 +145,16 @@ export function ShellProvider({
     onReboot();
   };
 
+  const quickReset = () => {
+    const snap = readSnapshot();
+    if (!snap) return;
+    authorize('admin', 'restore the snapshot', '', () => dispatch({ type: 'load', tree: snap.tree }));
+  };
+
+  const takeSnapshot = () => {
+    writeSnapshot(tree);
+  };
+
   const trashNode = (node: VfsNode) => {
     authorize(requiredForSubtree(tree, node.id), 'delete', node.name, () =>
       dispatch({ type: 'trash', id: node.id }),
@@ -201,6 +217,11 @@ export function ShellProvider({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (bsodRef.current) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+        return;
+      }
       if (e.metaKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
         setRunOpen(true);
@@ -221,6 +242,9 @@ export function ShellProvider({
     crash,
     reboot,
     openRun: () => setRunOpen(true),
+    takeSnapshot,
+    quickReset,
+    openPalette: () => setPaletteOpen(true),
     authorize,
     switchUser: () => {
       setRunOpen(false);
@@ -235,6 +259,7 @@ export function ShellProvider({
     <ShellCtx.Provider value={value}>
       {children}
       {runOpen && <RunDialog onClose={() => setRunOpen(false)} onRun={runCmd} />}
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       {renaming && (
         <RenameDialog node={renaming} onCancel={() => setRenaming(null)} onSubmit={(n) => applyRename(renaming, n)} />
       )}

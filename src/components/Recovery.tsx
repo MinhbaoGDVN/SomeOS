@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useVfs } from '../vfs/VfsProvider';
 import { buildBackup, parseBackup, readIntegrity, reinstall, type BackupFile } from '../system/integrity';
 import { Logo } from './Logo';
+import { readSnapshot, restoreSnapshotAndReload } from '../system/snapshot';
 
 
 const INSTALL_MS = 10000;
@@ -24,6 +25,7 @@ const stepFor = (pct: number) => STEPS.find((s) => pct < s.upTo) ?? STEPS[STEPS.
 export function Recovery() {
   const { tree } = useVfs();
   const reason = readIntegrity()?.reason ?? 'System files are missing or corrupt';
+  const snapshot = readSnapshot();
   const [restore, setRestore] = useState<BackupFile | null>(null);
   const [fileName, setFileName] = useState('');
   const [err, setErr] = useState('');
@@ -141,6 +143,13 @@ export function Recovery() {
         </div>
         {err && <div className="login-err">{err}</div>}
 
+        {snapshot && (
+          <div className="rec-row">
+            <button className="btn" onClick={() => restoreSnapshotAndReload()}>
+              Restore last snapshot ({new Date(snapshot.at).toLocaleString()})
+            </button>
+          </div>
+        )}
         <div className="rec-row">
           <button className="btn danger" onClick={startInstall}>
             {restore ? 'Reinstall and restore data' : 'Reinstall SomeOS (erase all data)'}

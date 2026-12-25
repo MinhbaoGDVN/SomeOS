@@ -102,3 +102,11 @@ export function reinstall(backup: BackupFile | null) {
   if (backup) localStorage.setItem(RESTORE_KEY, JSON.stringify(backup));
   window.location.reload();
 }
+
+export function clearIntegrity() {
+  try {
+    localStorage.removeItem(INTEGRITY_KEY);
+  } catch {
+    return;
+  }
+}

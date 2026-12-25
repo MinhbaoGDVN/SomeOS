@@ -22,6 +22,8 @@ const QUIET = 4;
 export function Bsod({ code, detail, onReboot }: { code: string; detail?: string; onReboot: () => void }) {
   const [pct, setPct] = useState(0);
   const [showDetail, setShowDetail] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [mountedAt] = useState(() => Date.now());
   const [startedAt] = useState(() => new Date().toISOString());
   const corrupt = isCorrupt();
   const module = detail ?? 'kernel.someos';
@@ -50,6 +52,7 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
     // Block all other keys while on the BSOD.
     const onKey = (e: KeyboardEvent) => {
       e.stopImmediatePropagation();
+      if (Date.now() - mountedAt < 600) return;
       if (e.key === 'Enter' || e.key.toLowerCase() === 'r') {
         e.preventDefault();
         onReboot();
@@ -57,7 +60,37 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onReboot]);
+  }, [onReboot, mountedAt]);
+
+  const copyCode = () => {
+    const done = () => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done);
+    else done();
+  };
+
+  const downloadLog = () => {
+    const text = [
+      'SomeOS crash report',
+      '===================',
+      `Stop code: ${code}`,
+      `Module: ${module}`,
+      `Reference: ${ref}`,
+      `Started: ${startedAt}`,
+      `Saved: ${new Date().toISOString()}`,
+      `System state: ${corrupt ? 'Corrupt (Recovery needed)' : 'Normal'}`,
+      `Browser: ${navigator.userAgent}`,
+      '',
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `someos-crash-${ref}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const done = pct >= 100;
 
@@ -113,8 +146,14 @@ export function Bsod({ code, detail, onReboot }: { code: string; detail?: string
         <p className="bsod-hint">For more information, visit someos://support</p>
 
         <div className="bsod-actions">
-          <button className="bsod-btn" onClick={onReboot} autoFocus>
+          <button className="bsod-btn" onClick={onReboot}>
             Restart
+          </button>
+          <button className="bsod-link" onClick={copyCode}>
+            {copied ? 'Copied' : 'Copy error code'}
+          </button>
+          <button className="bsod-link" onClick={downloadLog}>
+            Download error log (.txt)
           </button>
           <button className="bsod-link" onClick={() => setShowDetail((s) => !s)}>
             {showDetail ? 'Hide details' : 'View details'}

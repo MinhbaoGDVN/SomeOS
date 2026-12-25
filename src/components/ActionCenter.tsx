@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
+import { ACCENTS, WALLPAPERS, useSettings } from '../settings/SettingsContext';
 
 const TOGGLES = [
   { key: 'wifi', label: 'Wi-Fi' },
@@ -20,6 +21,7 @@ export function ActionCenter({
   onSound: (on: boolean) => void;
 }) {
   const [on, setOn] = useState<Record<string, boolean>>({ wifi: true });
+  const { settings, setWallpaper, setAccent } = useSettings();
 
   return (
     <div className="ac" data-overlay>
@@ -33,6 +35,35 @@ export function ActionCenter({
         <div className="note">
           <b>Tip</b>
           <span>Drag a window edge or corner to resize.</span>
+        </div>
+      </div>
+
+      <div className="ac-look">
+        <div className="ac-label">Accent</div>
+        <div className="ac-swatches">
+          {ACCENTS.map((a) => (
+            <button
+              key={a.id}
+              className={`ac-sw${settings.accent === a.id ? ' on' : ''}`}
+              style={{ background: a.color }}
+              onClick={() => setAccent(a.id)}
+              aria-label={a.name}
+              title={a.name}
+            />
+          ))}
+        </div>
+        <div className="ac-label">Wallpaper</div>
+        <div className="ac-swatches">
+          {WALLPAPERS.map((w) => (
+            <button
+              key={w.id}
+              className={`ac-wp${settings.wallpaper === w.id ? ' on' : ''}`}
+              style={{ background: w.css }}
+              onClick={() => setWallpaper(w.id)}
+              aria-label={w.name}
+              title={w.name}
+            />
+          ))}
         </div>
       </div>
 

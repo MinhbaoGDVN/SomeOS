@@ -25,7 +25,8 @@ export type VfsAction =
   | { type: 'trash'; id: string }
   | { type: 'restore'; id: string }
   | { type: 'purge'; id: string }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: 'load'; tree: VfsTree };
 
 export interface CorruptInfo {
   code: string;
@@ -77,6 +78,8 @@ export function vfsReducer(tree: VfsTree, a: VfsAction): VfsTree {
       return purgeWithChildren(tree, a.id);
     case 'reset':
       return createInitialTree();
+    case 'load':
+      return a.tree;
   }
 }
 
@@ -84,7 +87,7 @@ type Violation = { kind: 'denied'; message: string } | { kind: 'core'; info: Cor
 
 
 function policyViolation(tree: VfsTree, a: VfsAction, role: Role): Violation | null {
-  if (a.type === 'reset') return null;
+  if (a.type === 'reset' || a.type === 'load') return null;
 
   let need: Role;
   let verb: string;
